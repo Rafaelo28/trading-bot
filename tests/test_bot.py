@@ -1,76 +1,113 @@
-"""Tests für Rechenlogik – laufen ohne Internet:  python -m pytest -q"""
+"""Tests für die Rechenlogik – laufen ohne Internet:  python -m pytest -q"""
 import numpy as np
 import pandas as pd
 import pytest
 
-from bot.backtest import run_backtest
+from bot.backtest import compare, run_backtest
 from bot.broker import PaperBroker
-from bot.strategies import STRATEGIES, BuyAndHold, make_strategy, parse_params
+from bot.strategies import STRATEGIES, BuyAndHold, Rotation, make_strategy, parse_params
 
 
-def candles(prices, freq="1h"):
-    idx = pd.date_range("2024-01-01", periods=len(prices), freq=freq, tz="UTC")
+def candles(prices, freq="1h", start="2024-01-01"):
+    idx = pd.date_range(start, periods=len(prices), freq=freq, tz="UTC")
     p = np.asarray(prices, dtype=float)
     return pd.DataFrame({"open": p, "high": p * 1.01, "low": p * 0.99, "close": p, "volume": 1.0}, index=idx)
 
 
-def random_walk(n=1500, seed=1):
+def random_walk(n=1500, seed=1, freq="1h"):
     rng = np.random.default_rng(seed)
-    return candles(100 * np.exp(np.cumsum(rng.normal(0, 0.01, n))))
+    return candles(100 * np.exp(np.cumsum(rng.normal(0, 0.01, n))), freq=freq)
 
 
-# ---------- Broker ----------
-def test_buy_and_sell_with_fees():
+# ---------- Broker: long ----------
+def test_long_round_trip_with_fees():
     b = PaperBroker(1000, fee_rate=0.001, slippage=0.0)
-    b.buy(1000, 100, "2024-01-01")
-    assert b.cash == 0
-    assert b.qty == pytest.approx(999 / 100)
-    t = b.sell(b.qty, 110, "2024-01-02")
-    assert b.qty == 0
-    assert b.cash == pytest.approx(9.99 * 110 * 0.999)
+    b.set_exposure("X", 1.0, {"X": 100}, "t1")
+    assert b.cash == pytest.approx(0, abs=1e-9)
+    assert b.qty("X") == pytest.approx(1000 / (100 * 1.001))
+    t = b.close("X", 110, "t2")
+    assert t.side == "VERKAUF" and b.qty("X") == 0
     assert t.pnl == pytest.approx(b.cash - 1000)
-    assert b.fees_paid == pytest.approx(1 + 9.99 * 110 * 0.001)
+    assert b.fees_paid == pytest.approx(1000 - 1000 / 1.001 + t.fee)
 
 
 def test_slippage_makes_round_trip_cost_money():
     b = PaperBroker(1000, fee_rate=0.0, slippage=0.001)
-    b.set_exposure(1.0, 100, "t1")
-    b.set_exposure(0.0, 100, "t2")
+    b.set_exposure("X", 1.0, {"X": 100}, "t1")
+    b.set_exposure("X", 0.0, {"X": 100}, "t2")
     assert b.cash < 1000
 
 
-def test_set_exposure_tolerance_avoids_tiny_trades():
-    b = PaperBroker(1000, fee_rate=0.001, slippage=0.0005)
-    b.set_exposure(1.0, 100, "t1")
+def test_no_tiny_rebalancing_when_already_positioned():
+    b = PaperBroker(1000)
+    b.set_exposure("X", 1.0, {"X": 100}, "t1")
+    b.set_exposure("X", 1.0, {"X": 103}, "t2")
     assert len(b.trades) == 1
-    b.set_exposure(1.0, 100.5, "t2")  # schon investiert -> nichts tun
-    assert len(b.trades) == 1
+
+
+# ---------- Broker: short ----------
+def test_short_profits_when_price_falls():
+    b = PaperBroker(1000, fee_rate=0.001, slippage=0.0, short_rate=0.0)
+    (t,) = b.set_exposure("X", -1.0, {"X": 100}, "t1")
+    assert t.side == "LEERVERKAUF" and b.qty("X") == pytest.approx(-10)
+    assert b.equity({"X": 80}) == pytest.approx(1000 - 1 + 200)
+    t = b.close("X", 80, "t2")
+    assert t.side == "EINDECKEN"
+    assert t.pnl == pytest.approx(200 - 1 - 0.8)
+    assert b.cash == pytest.approx(1000 + t.pnl)
+
+
+def test_flip_from_long_to_short():
+    b = PaperBroker(1000, fee_rate=0.0, slippage=0.0)
+    b.set_exposure("X", 1.0, {"X": 100}, "t1")
+    trades = b.set_exposure("X", -1.0, {"X": 100}, "t2")
+    assert [t.side for t in trades] == ["VERKAUF", "LEERVERKAUF"]
+    assert b.qty("X") == pytest.approx(-10)
+
+
+def test_short_borrow_fee_per_year():
+    b = PaperBroker(1000, fee_rate=0.0, slippage=0.0, short_rate=0.05)
+    b.set_exposure("X", -1.0, {"X": 100}, "t1")
+    b.charge_short_fees({"X": 100}, 365 * 24 * 60)
+    assert b.equity({"X": 100}) == pytest.approx(950)
 
 
 def test_state_roundtrip():
     b = PaperBroker(500)
-    b.set_exposure(1.0, 20, "2024-01-01T00:00:00+00:00", "x")
+    b.set_exposure("X", -1.0, {"X": 20}, "2024-01-01T00:00:00+00:00", "x")
     c = PaperBroker.from_dict(b.to_dict())
-    assert c.qty == b.qty and c.cash == b.cash and c.trades == b.trades
+    assert c.qty("X") == b.qty("X") and c.cash == b.cash and c.trades == b.trades
 
 
 # ---------- Backtest ----------
 def test_buy_and_hold_tracks_price():
     df = candles(np.linspace(100, 200, 100))
     r = run_backtest(df, BuyAndHold(), cash=1000, fee=0.0, slippage=0.0)
-    # Kauf zum Open der 2. Kerze (~101), Wert am Ende bei 200
     assert r.metrics["final"] == pytest.approx(1000 * 200 / df["open"].iloc[1])
+
+
+def test_buy_and_hold_basket_splits_money():
+    a, b = candles(np.full(50, 100.0)), candles(np.linspace(100, 300, 50))
+    r = run_backtest({"A": a, "B": b}, BuyAndHold(), cash=1000, fee=0.0, slippage=0.0)
+    assert r.metrics["final"] == pytest.approx(500 + 500 * 300 / b["open"].iloc[1])
+
+
+def _all_strategy_inputs():
+    single = {"A": random_walk()}
+    multi = {"A": random_walk(seed=1), "B": random_walk(seed=2), "C": random_walk(seed=3)}
+    return single, multi
 
 
 @pytest.mark.parametrize("key", list(STRATEGIES))
 def test_no_lookahead(key):
     """Das Signal einer Kerze darf sich nicht ändern, wenn später neue Kerzen dazukommen."""
-    df = random_walk()
+    single, multi = _all_strategy_inputs()
     strat = STRATEGIES[key]()
-    full = strat.target(df)
+    dfs = multi if strat.multi else single
+    full = strat.weights(dfs)
     for cut in (400, 800, 1200):
-        partial = strat.target(df.iloc[:cut])
-        pd.testing.assert_series_equal(full.iloc[:cut], partial, check_names=False)
+        partial = strat.weights({s: df.iloc[:cut] for s, df in dfs.items()})
+        pd.testing.assert_frame_equal(full.iloc[:cut], partial, check_names=False)
 
 
 def test_stop_loss_limits_loss():
@@ -86,6 +123,38 @@ def test_stop_loss_gap_fills_at_open():
     df = candles([100] * 10 + [70, 60])  # Kurs springt unter den Stop
     r = run_backtest(df, BuyAndHold(), cash=1000, fee=0.0, slippage=0.0, stop_loss=0.1)
     assert r.metrics["final"] == pytest.approx(700)
+
+
+def test_long_short_profits_in_downtrend():
+    df = candles(np.linspace(200, 100, 400))
+    r = run_backtest(df, make_strategy("sma_ls", {"fast": 5, "slow": 20}), cash=1000,
+                     fee=0.001, slippage=0.0005)
+    assert r.metrics["final"] > 1300
+    assert r.metrics["in_short"] > 0.9
+
+
+def test_rotation_picks_strongest_coin():
+    up = candles(np.linspace(100, 200, 120), freq="1D")
+    down = candles(np.linspace(100, 50, 120), freq="1D")
+    flat = candles(np.full(120, 100.0), freq="1D")
+    w = Rotation(lookback=10, top=1, rebalance=1).weights({"UP": up, "DOWN": down, "FLAT": flat})
+    assert (w["UP"].iloc[20:] == 1.0).all()
+    assert (w[["DOWN", "FLAT"]].iloc[20:] == 0.0).all().all()
+
+
+def test_rotation_goes_to_cash_when_all_fall():
+    a = candles(np.linspace(100, 50, 60), freq="1D")
+    b = candles(np.linspace(100, 70, 60), freq="1D")
+    r = run_backtest({"A": a, "B": b}, Rotation(lookback=5, rebalance=1), cash=1000)
+    assert r.metrics["final"] == pytest.approx(1000)
+    assert not r.trades
+
+
+def test_compare_adds_benchmarks():
+    single, multi = _all_strategy_inputs()
+    res = compare(multi, [Rotation(), make_strategy("sma_cross")])
+    assert [r.short for r in res][:2] == ["buy_hold A", "buy_hold Korb"]
+    assert len(res) == 4
 
 
 def test_parse_params_and_validation():

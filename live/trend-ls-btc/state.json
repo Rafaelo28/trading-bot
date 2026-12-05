@@ -1,0 +1,51 @@
+{
+  "name": "trend-ls-btc",
+  "symbols": [
+    "BTCEUR"
+  ],
+  "interval": "1d",
+  "strategy": "sma_ls",
+  "params": {
+    "fast": 5,
+    "slow": 50
+  },
+  "stop_loss": 0.15,
+  "created": "2026-12-05T12:12:09.838084+00:00",
+  "start_cash": 10000.0,
+  "start_prices": {
+    "BTCEUR": 39648.52
+  },
+  "blocked": {},
+  "last_candle": "2026-12-04T00:00:00+00:00",
+  "last_prices": {
+    "BTCEUR": 39648.52
+  },
+  "last_update": "2026-12-05T12:12:10.333289+00:00",
+  "broker": {
+    "cash": 19985.004999999997,
+    "fee_rate": 0.001,
+    "slippage": 0.0005,
+    "short_rate": 0.05,
+    "fees_paid": 9.995000000000001,
+    "positions": {
+      "BTCEUR": {
+        "qty": -0.252216223959936,
+        "avg_price": 39628.695739999996,
+        "open_fees": 9.995000000000001
+      }
+    },
+    "trades": [
+      {
+        "time": "2026-12-05T12:12:10.334940+00:00",
+        "symbol": "BTCEUR",
+        "side": "LEERVERKAUF",
+        "price": 39628.695739999996,
+        "qty": 0.252216223959936,
+        "value": 9995.0,
+        "fee": 9.995000000000001,
+        "pnl": null,
+        "reason": "Signal sma_ls 5/50"
+      }
+    ]
+  }
+}

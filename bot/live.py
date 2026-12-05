@@ -1,25 +1,33 @@
 """Live-Paper-Trading: echte Live-Kurse, aber nur Spielgeld.
 
-Der Bot merkt sich alles in runs/<name>/:
-  state.json   Kontostand, Position, Einstellungen
+Der Bot merkt sich alles in <ordner>/<name>/:
+  state.json   Kontostand, Positionen, Einstellungen
   trades.csv   jede Order
   equity.csv   Depotwert über die Zeit
 Dadurch kann man ihn jederzeit stoppen und später weiterlaufen lassen.
+Standard-Ordner ist runs/, änderbar mit der Umgebungsvariable BOT_RUNS_DIR.
 """
 from __future__ import annotations
 
 import csv
 import json
+import os
 import time
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 
 from . import data
+from .backtest import DEFAULT_BAND, align
 from .broker import PaperBroker
 from .strategies import make_strategy
 
-RUNS_DIR = Path(__file__).resolve().parent.parent / "runs"
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def runs_dir() -> Path:
+    d = Path(os.environ.get("BOT_RUNS_DIR", "runs"))
+    return d if d.is_absolute() else ROOT / d
 
 
 def _now() -> datetime:
@@ -29,7 +37,7 @@ def _now() -> datetime:
 class LiveBot:
     def __init__(self, name: str):
         self.name = name
-        self.dir = RUNS_DIR / name
+        self.dir = runs_dir() / name
         self.state_path = self.dir / "state.json"
         self.state = json.loads(self.state_path.read_text())
         self.strategy = make_strategy(self.state["strategy"], self.state["params"])
@@ -38,25 +46,29 @@ class LiveBot:
     # ---------- Anlegen / Laden ----------
     @staticmethod
     def exists(name: str) -> bool:
-        return (RUNS_DIR / name / "state.json").exists()
+        return (runs_dir() / name / "state.json").exists()
 
     @classmethod
-    def create(cls, name: str, *, symbol: str, interval: str, strategy: str, params: dict,
-               cash: float, fee: float, slippage: float, stop_loss: float | None) -> "LiveBot":
+    def create(cls, name: str, *, symbols: list[str], interval: str, strategy: str, params: dict,
+               cash: float, fee: float, slippage: float, stop_loss: float | None,
+               short_rate: float = 0.05) -> "LiveBot":
         strat = make_strategy(strategy, params)  # prüft die Parameter
+        symbols = [s.upper() for s in symbols]
+        if not strat.multi and len(symbols) != 1:
+            raise ValueError(f"{strategy} handelt genau einen Coin.")
         data.interval_minutes(interval)
         if strat.warmup() * 2 > 999:
             raise ValueError("Diese Parameter brauchen zu viele Kerzen für den Live-Modus.")
-        price = data.current_price(symbol)  # prüft auch, ob es das Symbol gibt
-        d = RUNS_DIR / name
+        prices = _prices(symbols)  # prüft auch, ob es die Symbole gibt
+        d = runs_dir() / name
         d.mkdir(parents=True, exist_ok=True)
         state = {
-            "name": name, "symbol": symbol.upper(), "interval": interval,
+            "name": name, "symbols": symbols, "interval": interval,
             "strategy": strategy, "params": strat.params, "stop_loss": stop_loss,
-            "created": _now().isoformat(), "start_cash": cash, "start_price": price,
-            "blocked": False, "last_candle": None, "last_price": price,
+            "created": _now().isoformat(), "start_cash": cash, "start_prices": prices,
+            "blocked": {}, "last_candle": None, "last_prices": prices,
             "last_update": _now().isoformat(),
-            "broker": PaperBroker(cash, fee, slippage).to_dict(),
+            "broker": PaperBroker(cash, fee, slippage, short_rate).to_dict(),
         }
         (d / "state.json").write_text(json.dumps(state, indent=2))
         return cls(name)
@@ -67,66 +79,88 @@ class LiveBot:
         tmp.write_text(json.dumps(self.state, indent=2))
         tmp.replace(self.state_path)
 
-    # ---------- Handeln ----------
+    # ---------- Eigenschaften ----------
     @property
-    def symbol(self) -> str:
-        return self.state["symbol"]
+    def symbols(self) -> list[str]:
+        return self.state["symbols"]
 
     @property
     def interval(self) -> str:
         return self.state["interval"]
 
-    def check_stop(self, price: float) -> bool:
-        """Stop-Loss mit dem aktuellen Preis prüfen. True = verkauft."""
+    @property
+    def title(self) -> str:
+        coins = ", ".join(self.symbols)
+        return f"{self.strategy.label} auf {coins} ({self.interval})"
+
+    # ---------- Handeln ----------
+    def check_stops(self, prices: dict[str, float]) -> list[str]:
+        """Stop-Loss mit den aktuellen Preisen prüfen. Gibt die verkauften Symbole zurück."""
         sl = self.state.get("stop_loss")
-        if not sl or self.broker.qty <= 0:
-            return False
-        if price <= self.broker.entry_price * (1 - sl):
-            n = len(self.broker.trades)
-            self.broker.set_exposure(0.0, price, _now(), "Stop-Loss")
-            self.state["blocked"] = True
-            self._log_new_trades(n)
-            return True
-        return False
+        hit = []
+        for s in self.symbols:
+            q = self.broker.qty(s)
+            if sl and q and self.broker.stop_hit(s, prices[s], prices[s], sl) is not None:
+                self.broker.close(s, prices[s], _now(), "Stop-Loss")
+                self.state["blocked"][s] = 1 if q > 0 else -1
+                hit.append(s)
+        return hit
+
+    def _charge_fees(self, prices: dict[str, float]):
+        last = datetime.fromisoformat(self.state["last_update"])
+        self.broker.charge_short_fees(prices, (_now() - last).total_seconds() / 60)
+        self.state["last_update"] = _now().isoformat()
 
     def step(self) -> dict:
-        """Einen Schritt ausführen: Kurs holen, Signal berechnen, ggf. handeln."""
-        candles = data.latest_candles(self.symbol, self.interval, max(300, self.strategy.warmup() * 2))
-        price = data.current_price(self.symbol)
+        """Einen Schritt ausführen: Kurse holen, Signal berechnen, ggf. handeln."""
+        count = max(300, self.strategy.warmup() * 2)
+        candles = align({s: data.latest_candles(s, self.interval, count) for s in self.symbols})
+        prices = _prices(self.symbols)
         n_before = len(self.broker.trades)
-        stopped = self.check_stop(price)
+        self._charge_fees(prices)
+        self.check_stops(prices)
 
-        last_closed = candles.index[-1].isoformat()
-        new_candle = self.state["last_candle"] != last_closed
-        signal = float(self.strategy.target(candles).fillna(0.0).iloc[-1])
-        if new_candle and not stopped:
-            if self.state["blocked"] and signal <= 0:
-                self.state["blocked"] = False
-            want = 0.0 if self.state["blocked"] else signal
-            self.broker.set_exposure(want, price, _now(), f"Signal {self.strategy.label}")
-            self.state["last_candle"] = last_closed
+        last_closed = next(iter(candles.values())).index[-1]
+        new_candle = self.state["last_candle"] != last_closed.isoformat()
+        weights = self.strategy.weights(candles).reindex(columns=self.symbols).fillna(0.0).iloc[-1]
+        if new_candle:
+            want = {}
+            for s in self.symbols:
+                w = float(weights[s])
+                b = self.state["blocked"].get(s, 0)
+                if b and w * b <= 0:
+                    self.state["blocked"].pop(s)
+                want[s] = 0.0 if s in self.state["blocked"] else w
+            eq = self.broker.equity(prices)
+            band = getattr(self.strategy, "band", DEFAULT_BAND)
+            for s in sorted(self.symbols, key=lambda s: want[s] * eq - self.broker.qty(s) * prices[s]):
+                self.broker.set_exposure(s, want[s], prices, _now(), f"Signal {self.strategy.short}", band)
+            self.state["last_candle"] = last_closed.isoformat()
 
-        self._log_new_trades(n_before if not stopped else len(self.broker.trades))
-        self.state["last_price"] = price
-        self.state["last_update"] = _now().isoformat()
-        self._log_equity(price)
+        self._log_new_trades(n_before)
+        self.state["last_prices"] = prices
+        self._log_equity(prices)
         self.save()
-        return {
-            "time": _now(), "price": price, "signal": signal, "new_candle": new_candle,
-            "candle": candles.index[-1], "new_trades": self.broker.trades[n_before:],
-            **self.summary(price),
-        }
+        return {"time": _now(), "prices": prices, "weights": weights.to_dict(),
+                "new_candle": new_candle, "new_trades": self.broker.trades[n_before:],
+                **self.summary(prices)}
 
-    def summary(self, price: float) -> dict:
+    def summary(self, prices: dict[str, float]) -> dict:
         start_cash = self.state["start_cash"]
-        eq = self.broker.equity(price)
-        hold = start_cash * price / self.state["start_price"]
+        start = self.state["start_prices"]
+        eq = self.broker.equity(prices)
+        bench = self.symbols[0]
+        hold = start_cash * prices[bench] / start[bench]
+        basket = start_cash * sum(prices[s] / start[s] for s in self.symbols) / len(self.symbols)
         return {
             "equity": eq, "return": eq / start_cash - 1,
             "hold_equity": hold, "hold_return": hold / start_cash - 1,
-            "cash": self.broker.cash, "qty": self.broker.qty,
-            "entry_price": self.broker.entry_price, "fees": self.broker.fees_paid,
-            "blocked": self.state["blocked"],
+            "basket_return": basket / start_cash - 1,
+            "cash": self.broker.cash, "fees": self.broker.fees_paid,
+            "positions": {s: {"qty": self.broker.qty(s), "avg_price": self.broker.avg_price(s),
+                              "value": self.broker.qty(s) * prices[s]}
+                          for s in self.broker.open_symbols()},
+            "blocked": dict(self.state["blocked"]),
         }
 
     # ---------- Protokolle ----------
@@ -143,23 +177,31 @@ class LiveBot:
             for t in new:
                 w.writerow(asdict(t))
 
-    def _log_equity(self, price: float):
+    def _log_equity(self, prices: dict[str, float]):
+        s = self.summary(prices)
         path = self.dir / "equity.csv"
         write_header = not path.exists()
+        exposure = sum(p["value"] for p in s["positions"].values()) / s["equity"] if s["equity"] > 0 else 0
         with path.open("a", newline="") as f:
             w = csv.writer(f)
             if write_header:
-                w.writerow(["time", "price", "equity", "qty", "cash"])
-            w.writerow([_now().isoformat(), price, round(self.broker.equity(price), 2),
-                        self.broker.qty, round(self.broker.cash, 2)])
+                w.writerow(["time", "equity", "hold", "cash", "exposure", "price"])
+            w.writerow([_now().isoformat(timespec="seconds"), round(s["equity"], 2),
+                        round(s["hold_equity"], 2), round(s["cash"], 2), round(exposure, 3),
+                        prices[self.symbols[0]]])
+
+
+def _prices(symbols: list[str]) -> dict[str, float]:
+    if len(symbols) == 1:
+        return {symbols[0]: data.current_price(symbols[0])}
+    return data.current_prices(symbols)
 
 
 def seconds_until_next_candle(interval: str, delay: float = 3.0) -> float:
     """Wie lange bis die aktuelle Kerze schließt (+ kleine Pause, damit Binance sie hat)."""
     step = data.interval_ms(interval)
     now = data.now_ms()
-    next_close = (now // step + 1) * step
-    return (next_close - now) / 1000 + delay
+    return ((now // step + 1) * step - now) / 1000 + delay
 
 
 def run_forever(bot: LiveBot, report, poll: float = 30.0):
@@ -167,18 +209,19 @@ def run_forever(bot: LiveBot, report, poll: float = 30.0):
     `report(dict)` wird nach jedem Schritt aufgerufen (Ausgabe im Terminal)."""
     report(bot.step())
     while True:
-        wait = seconds_until_next_candle(bot.interval)
-        deadline = time.time() + wait
+        deadline = time.time() + seconds_until_next_candle(bot.interval)
         while time.time() < deadline:
             time.sleep(min(poll, max(0.0, deadline - time.time())))
-            if bot.state.get("stop_loss") and bot.broker.qty > 0 and time.time() < deadline:
+            if bot.state.get("stop_loss") and bot.broker.open_symbols() and time.time() < deadline:
                 try:
-                    price = data.current_price(bot.symbol)
+                    prices = _prices(bot.symbols)
                     n = len(bot.broker.trades)
-                    if bot.check_stop(price):
+                    bot._charge_fees(prices)
+                    if bot.check_stops(prices):
+                        bot._log_new_trades(n)
                         bot.save()
-                        report({"time": _now(), "price": price, "stop": True,
-                                "new_trades": bot.broker.trades[n:], **bot.summary(price)})
+                        report({"time": _now(), "prices": prices, "stop": True,
+                                "new_trades": bot.broker.trades[n:], **bot.summary(prices)})
                 except data.DataError as e:
                     print(f"  ! Kurs nicht abrufbar: {e}")
         try:

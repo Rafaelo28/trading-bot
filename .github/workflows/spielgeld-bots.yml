@@ -1,0 +1,48 @@
+# Lässt alle Spielgeld-Bots aus bots.json jede Stunde einen Schritt machen
+# und speichert den Stand im Ordner live/ (STATUS.md zeigt die Übersicht).
+name: Spielgeld-Bots
+
+on:
+  schedule:
+    - cron: "17 * * * *"   # jede Stunde um :17 (UTC); GitHub startet oft ein paar Minuten später
+  workflow_dispatch:        # zusätzlich per Knopf "Run workflow" startbar
+
+permissions:
+  contents: write
+
+concurrency:
+  group: spielgeld-bots
+  cancel-in-progress: false
+
+jobs:
+  schritt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Abhängigkeiten installieren
+        run: pip install -r requirements.txt
+
+      - name: Bots einen Schritt machen lassen
+        env:
+          BOT_RUNS_DIR: live
+        run: python -m bot flotte
+
+      - name: Stand speichern
+        run: |
+          git config user.name "spielgeld-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add live
+          if git diff --cached --quiet; then echo "Nichts Neues."; exit 0; fi
+          git commit -q -m "Bot-Stand $(date -u '+%Y-%m-%d %H:%M') UTC"
+          for i in 1 2 3; do
+            git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            sleep 10
+          done
+          echo "Push fehlgeschlagen" && exit 1

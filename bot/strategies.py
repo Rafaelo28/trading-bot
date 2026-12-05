@@ -1,15 +1,17 @@
 """Handelsstrategien.
 
 Jede Strategie schaut sich die Kerzen an und sagt für jede Kerze:
-  1.0 = "Ich will investiert sein"   0.0 = "Ich will nur Bargeld halten"
-Der Bot setzt das dann um. Gehandelt wird nur "long" (kaufen und später
-verkaufen), keine Leerverkäufe und kein Hebel – also kein Totalverlust
-durch Kredit.
+   1.0 = "Ich will investiert sein" (long)
+   0.0 = "Ich will nur Bargeld halten"
+  -1.0 = "Ich wette auf fallende Kurse" (short, nur bei *_ls-Strategien)
+Der Bot setzt das dann um. Kein Hebel: Es wird nie mehr als der Depotwert bewegt.
+Die Rotation verteilt das Geld auf mehrere Coins (Gewichte pro Coin).
 """
 from __future__ import annotations
 
 from itertools import product
 
+import numpy as np
 import pandas as pd
 
 from .indicators import highest, lowest, rsi, sma
@@ -19,6 +21,7 @@ class Strategy:
     key = "base"
     title = ""
     idea = ""
+    multi = False     # True = handelt mehrere Coins gleichzeitig
     defaults: dict = {}
     grid: dict = {}  # Parameter-Varianten zum Ausprobieren (optimieren)
 
@@ -39,7 +42,15 @@ class Strategy:
         return 1
 
     def target(self, df: pd.DataFrame) -> pd.Series:
+        """Zielposition je Kerze für EINEN Coin (-1..1)."""
         raise NotImplementedError
+
+    def weights(self, dfs: dict[str, pd.DataFrame]) -> pd.DataFrame:
+        """Zielgewicht je Kerze und Coin (Spalten = Symbole)."""
+        if len(dfs) != 1:
+            raise ValueError(f"{self.key} handelt nur einen Coin.")
+        (symbol, df), = dfs.items()
+        return self.target(df).to_frame(symbol)
 
     @property
     def label(self) -> str:
@@ -77,10 +88,16 @@ class BuyAndHold(Strategy):
     key = "buy_hold"
     title = "Kaufen & Halten (Vergleich)"
     idea = ("Am Anfang alles kaufen und nie verkaufen. Das ist der Maßstab: "
-            "Ein Bot ist nur dann gut, wenn er das schlägt.")
+            "Ein Bot ist nur dann gut, wenn er das schlägt. Bei mehreren Coins: "
+            "gleich viel Geld in jeden Coin.")
+    band = float("inf")  # einmal gekauft, wird nie nachjustiert
 
     def target(self, df):
         return pd.Series(1.0, index=df.index)
+
+    def weights(self, dfs):
+        idx = next(iter(dfs.values())).index
+        return pd.DataFrame(1.0 / len(dfs), index=idx, columns=list(dfs))
 
 
 class SmaCross(Strategy):
@@ -171,8 +188,87 @@ class TrendDip(Strategy):
         return _hold_state(entry, exit_)
 
 
+class SmaLongShort(SmaCross):
+    key = "sma_ls"
+    title = "Trendfolger long & short"
+    idea = ("Wie sma_cross, aber im Abwärtstrend wird auf fallende Kurse gesetzt "
+            "(Leerverkauf), statt nur Bargeld zu halten. Verdient in Crashs, verliert "
+            "aber doppelt in Seitwärtsphasen. Kostet Leihgebühr.")
+
+    def target(self, df):
+        fast = sma(df["close"], self.params["fast"])
+        slow = sma(df["close"], self.params["slow"])
+        t = pd.Series(0.0, index=df.index)
+        t[fast > slow] = 1.0
+        t[fast < slow] = -1.0
+        return t
+
+
+class BreakoutLongShort(Breakout):
+    key = "breakout_ls"
+    title = "Ausbruch long & short"
+    idea = ("Wie breakout, aber auch nach unten: Bricht der Kurs unter das Tief der "
+            "letzten N Kerzen, wird auf weiter fallende Kurse gesetzt.")
+
+    def target(self, df):
+        e, x = self.params["entry"], self.params["exit"]
+        close = df["close"].to_numpy()
+        hi, lo = highest(df["high"], e).to_numpy(), lowest(df["low"], e).to_numpy()
+        xhi, xlo = highest(df["high"], x).to_numpy(), lowest(df["low"], x).to_numpy()
+        out = np.zeros(len(df))
+        state = 0
+        for i, c in enumerate(close):
+            if (state == 1 and c < xlo[i]) or (state == -1 and c > xhi[i]):
+                state = 0
+            if state == 0:
+                if c > hi[i]:
+                    state = 1
+                elif c < lo[i]:
+                    state = -1
+            out[i] = state
+        return pd.Series(out, index=df.index)
+
+
+ROTATION_COINS = ["BTCEUR", "ETHEUR", "SOLEUR", "XRPEUR", "BNBEUR"]
+
+
+class Rotation(Strategy):
+    key = "rotation"
+    title = "Coin-Rotation (Momentum)"
+    idea = ("Schaut auf mehrere Coins und hält die, die in den letzten N Kerzen am "
+            "stärksten gestiegen sind – aber nur, wenn sie überhaupt gestiegen sind. "
+            "Fallen alle, bleibt der Bot in Bargeld. Umgeschichtet wird nur alle "
+            "`rebalance` Kerzen, um Gebühren zu sparen.")
+    multi = True
+    defaults = {"lookback": 30, "top": 1, "rebalance": 7}
+    grid = {"lookback": [14, 30, 60, 90], "top": [1, 2, 3], "rebalance": [1, 7]}
+
+    def valid(self):
+        p = self.params
+        return p["lookback"] > 1 and p["top"] >= 1 and p["rebalance"] >= 1
+
+    def warmup(self):
+        return self.params["lookback"] + 1
+
+    def weights(self, dfs):
+        p = self.params
+        closes = pd.DataFrame({s: df["close"] for s, df in dfs.items()})
+        mom = closes / closes.shift(p["lookback"]) - 1
+        rank = mom.rank(axis=1, ascending=False, method="first")
+        w = ((rank <= p["top"]) & (mom > 0)).astype(float) / p["top"]
+        if p["rebalance"] > 1 and len(closes) > 1:
+            # Umschichten nur an festen Kerzen (nach Uhrzeit), damit Backtest und
+            # Live-Bot dieselben Tage benutzen
+            step = int(np.median(np.diff(closes.index.asi8)))
+            on_day = (closes.index.asi8 // step) % p["rebalance"] == 0
+            w.loc[~on_day] = np.nan
+            w = w.ffill().fillna(0.0)
+        return w
+
+
 STRATEGIES: dict[str, type[Strategy]] = {
-    cls.key: cls for cls in (BuyAndHold, SmaCross, RsiDip, Breakout, TrendDip)
+    cls.key: cls for cls in (BuyAndHold, SmaCross, RsiDip, Breakout, TrendDip,
+                             SmaLongShort, BreakoutLongShort, Rotation)
 }
 
 

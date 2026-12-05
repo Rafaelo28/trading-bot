@@ -1,9 +1,13 @@
 """Der Spielgeld-Broker (Paper Trading).
 
-Simuliert ein Depot: Bargeld + eine Menge Coins. Jede Order kostet
-Gebühren (Binance: 0,1 %) und Slippage (man bekommt nie exakt den
-angezeigten Preis). Beides ist wichtig – viele Strategien sehen ohne
-Gebühren toll aus und verlieren mit Gebühren Geld.
+Simuliert ein Depot: Bargeld + Positionen in einem oder mehreren Coins.
+- Long  (Menge > 0): Coins gekauft, man gewinnt, wenn der Kurs steigt.
+- Short (Menge < 0): Coins geliehen und verkauft ("Leerverkauf"), man gewinnt,
+  wenn der Kurs FÄLLT. Dafür zahlt man eine Leihgebühr pro Jahr.
+
+Jede Order kostet Gebühren (Binance: 0,1 %) und Slippage (man bekommt nie
+exakt den angezeigten Preis). Viele Strategien sehen ohne Kosten toll aus und
+verlieren mit Kosten Geld.
 """
 from __future__ import annotations
 
@@ -11,111 +15,168 @@ from dataclasses import asdict, dataclass
 
 import pandas as pd
 
-MIN_ORDER = 1.0  # kleinere Orders lohnen sich nicht
+MIN_ORDER = 1.0                 # kleinere Orders lohnen sich nicht
+MINUTES_PER_YEAR = 365 * 24 * 60
+
+SIDE_NAMES = {  # (kaufen?, eröffnen?) -> Name
+    (True, True): "KAUF", (False, False): "VERKAUF",
+    (False, True): "LEERVERKAUF", (True, False): "EINDECKEN",
+}
 
 
 @dataclass
 class Trade:
     time: str
-    side: str            # "KAUF" oder "VERKAUF"
-    price: float         # tatsächlicher Ausführungspreis (inkl. Slippage)
-    qty: float           # Menge Coins
+    symbol: str
+    side: str            # KAUF, VERKAUF, LEERVERKAUF, EINDECKEN
+    price: float         # Ausführungspreis (inkl. Slippage)
+    qty: float           # Menge Coins (immer positiv)
     value: float         # qty * price
     fee: float
-    pnl: float | None    # Gewinn/Verlust (nur bei Verkauf, nach Gebühren)
+    pnl: float | None    # Gewinn/Verlust beim Schließen (nach allen Kosten)
     reason: str
 
 
+@dataclass
+class Position:
+    qty: float = 0.0        # > 0 long, < 0 short
+    avg_price: float = 0.0  # durchschnittlicher Einstiegspreis
+    open_fees: float = 0.0  # bisher bezahlte Kosten dieser Position
+
+
 class PaperBroker:
-    def __init__(self, cash: float = 10_000.0, fee_rate: float = 0.001, slippage: float = 0.0005):
+    def __init__(self, cash: float = 10_000.0, fee_rate: float = 0.001,
+                 slippage: float = 0.0005, short_rate: float = 0.05):
         self.cash = float(cash)
         self.fee_rate = float(fee_rate)
         self.slippage = float(slippage)
-        self.qty = 0.0
-        self.cost_basis = 0.0   # was die aktuelle Position gekostet hat (inkl. Gebühren)
+        self.short_rate = float(short_rate)   # Leihgebühr pro Jahr für Shorts
+        self.positions: dict[str, Position] = {}
         self.fees_paid = 0.0
         self.trades: list[Trade] = []
 
     # ---------- Zustand ----------
-    def equity(self, price: float) -> float:
-        """Gesamtwert des Depots zum Preis `price`."""
-        return self.cash + self.qty * price
+    def qty(self, symbol: str) -> float:
+        p = self.positions.get(symbol)
+        return p.qty if p else 0.0
 
-    @property
-    def entry_price(self) -> float | None:
-        """Durchschnittlicher Einstiegspreis pro Coin (inkl. Gebühren)."""
-        return self.cost_basis / self.qty if self.qty > 0 else None
+    def avg_price(self, symbol: str) -> float | None:
+        p = self.positions.get(symbol)
+        return p.avg_price if p and p.qty else None
 
-    def exposure(self, price: float) -> float:
-        eq = self.equity(price)
-        return self.qty * price / eq if eq > 0 else 0.0
+    def open_symbols(self) -> list[str]:
+        return [s for s, p in self.positions.items() if p.qty]
+
+    def equity(self, prices: dict[str, float]) -> float:
+        """Gesamtwert: Bargeld + Wert aller Positionen (Shorts zählen negativ)."""
+        return self.cash + sum(p.qty * prices[s] for s, p in self.positions.items() if p.qty)
+
+    def exposure(self, symbol: str, prices: dict[str, float]) -> float:
+        eq = self.equity(prices)
+        return self.qty(symbol) * prices[symbol] / eq if eq > 0 else 0.0
 
     # ---------- Orders ----------
-    def buy(self, amount: float, price: float, time, reason: str = "") -> Trade | None:
-        """Für `amount` (Bargeld, inkl. Gebühr) Coins kaufen."""
-        amount = min(float(amount), self.cash)
-        if amount < MIN_ORDER:
+    def order(self, symbol: str, delta: float, price: float, time, reason: str = "") -> Trade | None:
+        """`delta` Coins kaufen (> 0) oder verkaufen (< 0). Darf die Position
+        nicht über null hinweg drehen – dafür set_exposure benutzen."""
+        pos = self.positions.setdefault(symbol, Position())
+        if delta == 0 or (pos.qty and pos.qty * (pos.qty + delta) < -1e-12):
             return None
-        fill = price * (1 + self.slippage)
-        fee = amount * self.fee_rate
-        qty = (amount - fee) / fill
-        self.cash -= amount
-        self.qty += qty
-        self.cost_basis += amount
+        buy = delta > 0
+        q = abs(delta)
+        fill = price * (1 + self.slippage) if buy else price * (1 - self.slippage)
+        notional = q * fill
+        fee = notional * self.fee_rate
+        self.cash += -notional - fee if buy else notional - fee
         self.fees_paid += fee
-        trade = Trade(_iso(time), "KAUF", fill, qty, qty * fill, fee, None, reason)
+
+        opening = pos.qty == 0 or (pos.qty > 0) == buy
+        pnl = None
+        if opening:
+            new_qty = pos.qty + delta
+            pos.avg_price = (abs(pos.qty) * pos.avg_price + q * fill) / abs(new_qty)
+            pos.open_fees += fee
+            pos.qty = new_qty
+        else:
+            frac = min(q / abs(pos.qty), 1.0)
+            direction = 1 if pos.qty > 0 else -1
+            pnl = direction * (fill - pos.avg_price) * q - fee - pos.open_fees * frac
+            pos.open_fees *= 1 - frac
+            pos.qty += delta
+            if abs(pos.qty) < 1e-12:
+                self.positions[symbol] = Position()
+        trade = Trade(_iso(time), symbol, SIDE_NAMES[(buy, opening)], fill, q, notional, fee, pnl, reason)
         self.trades.append(trade)
         return trade
 
-    def sell(self, qty: float, price: float, time, reason: str = "") -> Trade | None:
-        """`qty` Coins verkaufen."""
-        qty = min(float(qty), self.qty)
-        if qty <= 0 or qty * price < MIN_ORDER and qty < self.qty:
-            return None
-        fill = price * (1 - self.slippage)
-        gross = qty * fill
-        fee = gross * self.fee_rate
-        basis = self.cost_basis * (qty / self.qty)
-        pnl = gross - fee - basis
-        self.cash += gross - fee
-        self.qty -= qty
-        self.cost_basis -= basis
-        self.fees_paid += fee
-        if self.qty <= 1e-12:
-            self.qty, self.cost_basis = 0.0, 0.0
-        trade = Trade(_iso(time), "VERKAUF", fill, qty, gross, fee, pnl, reason)
-        self.trades.append(trade)
-        return trade
+    def close(self, symbol: str, price: float, time, reason: str = "") -> Trade | None:
+        q = self.qty(symbol)
+        return self.order(symbol, -q, price, time, reason) if q else None
 
-    def set_exposure(self, target: float, price: float, time, reason: str = "",
-                     tolerance: float = 0.02) -> Trade | None:
-        """Depot so umschichten, dass `target` (0..1) des Werts in Coins steckt.
-        Kleine Abweichungen (< tolerance) werden ignoriert, um Gebühren zu sparen."""
-        target = min(max(float(target), 0.0), 1.0)
-        eq = self.equity(price)
+    def set_exposure(self, symbol: str, target: float, prices: dict[str, float], time,
+                     reason: str = "", band: float = 0.25) -> list[Trade]:
+        """Position so anpassen, dass `target` (-1..1) des Depotwerts in `symbol` steckt.
+        1 = voll long, -1 = voll short, 0 = raus. Liegt man schon in der richtigen
+        Richtung, wird erst ab `band` (25 %) Abweichung nachjustiert – spart Gebühren."""
+        target = min(max(float(target), -1.0), 1.0)
+        price = prices[symbol]
+        trades: list[Trade] = []
+        q = self.qty(symbol)
+        if q and (target == 0 or (q > 0) != (target > 0)):
+            trades.append(self.close(symbol, price, time, reason))
+            q = 0.0
+        if target == 0:
+            return trades
+        eq = self.equity(prices)
         if eq <= 0:
+            return trades
+        diff = target * eq - q * price
+        if q and abs(diff) < band * eq:
+            return trades
+        delta = diff / price
+        if delta > 0 and q >= 0:  # Long kaufen geht nur mit vorhandenem Bargeld
+            delta = min(delta, max(self.cash, 0.0) / (price * (1 + self.slippage) * (1 + self.fee_rate)))
+        if abs(delta) * price < MIN_ORDER:
+            return trades
+        trades.append(self.order(symbol, delta, price, time, reason))
+        return trades
+
+    def charge_short_fees(self, prices: dict[str, float], minutes: float):
+        """Leihgebühr für Short-Positionen für `minutes` Minuten abziehen."""
+        if self.short_rate <= 0 or minutes <= 0:
+            return
+        for s, p in self.positions.items():
+            if p.qty < 0:
+                fee = -p.qty * prices[s] * self.short_rate * minutes / MINUTES_PER_YEAR
+                self.cash -= fee
+                self.fees_paid += fee
+                p.open_fees += fee
+
+    def stop_hit(self, symbol: str, price_low: float, price_high: float, stop: float) -> float | None:
+        """Stop-Kurs, falls der Stop-Loss in [low, high] ausgelöst wurde, sonst None."""
+        p = self.positions.get(symbol)
+        if not p or not p.qty or not stop:
             return None
-        if target == 0.0:
-            return self.sell(self.qty, price, time, reason) if self.qty > 0 else None
-        diff = target * eq - self.qty * price
-        if abs(diff) < tolerance * eq:
-            return None
-        if diff > 0:
-            return self.buy(diff, price, time, reason)
-        return self.sell(-diff / price, price, time, reason)
+        if p.qty > 0 and price_low <= p.avg_price * (1 - stop):
+            return p.avg_price * (1 - stop)
+        if p.qty < 0 and price_high >= p.avg_price * (1 + stop):
+            return p.avg_price * (1 + stop)
+        return None
 
     # ---------- Speichern / Laden ----------
     def to_dict(self) -> dict:
         return {
-            "cash": self.cash, "qty": self.qty, "cost_basis": self.cost_basis,
-            "fees_paid": self.fees_paid, "fee_rate": self.fee_rate, "slippage": self.slippage,
+            "cash": self.cash, "fee_rate": self.fee_rate, "slippage": self.slippage,
+            "short_rate": self.short_rate, "fees_paid": self.fees_paid,
+            "positions": {s: asdict(p) for s, p in self.positions.items() if p.qty},
             "trades": [asdict(t) for t in self.trades],
         }
 
     @classmethod
     def from_dict(cls, d: dict) -> "PaperBroker":
-        b = cls(d["cash"], d["fee_rate"], d["slippage"])
-        b.qty, b.cost_basis, b.fees_paid = d["qty"], d["cost_basis"], d["fees_paid"]
+        b = cls(d["cash"], d["fee_rate"], d["slippage"], d.get("short_rate", 0.05))
+        b.fees_paid = d["fees_paid"]
+        b.positions = {s: Position(**p) for s, p in d.get("positions", {}).items()}
         b.trades = [Trade(**t) for t in d.get("trades", [])]
         return b
 

@@ -1,0 +1,46 @@
+{
+  "name": "rotation",
+  "symbols": [
+    "BTCEUR",
+    "ETHEUR",
+    "SOLEUR",
+    "XRPEUR",
+    "BNBEUR"
+  ],
+  "interval": "1d",
+  "strategy": "rotation",
+  "params": {
+    "lookback": 30,
+    "top": 2,
+    "rebalance": 1
+  },
+  "stop_loss": null,
+  "created": "2026-12-05T12:12:11.189684+00:00",
+  "start_cash": 10000.0,
+  "start_prices": {
+    "BTCEUR": 39648.52,
+    "ETHEUR": 1264.97,
+    "BNBEUR": 396.69,
+    "XRPEUR": 0.675,
+    "SOLEUR": 51.73
+  },
+  "blocked": {},
+  "last_candle": "2026-12-04T00:00:00+00:00",
+  "last_prices": {
+    "BTCEUR": 39648.52,
+    "ETHEUR": 1264.97,
+    "BNBEUR": 396.69,
+    "XRPEUR": 0.675,
+    "SOLEUR": 51.73
+  },
+  "last_update": "2026-12-05T12:12:12.426358+00:00",
+  "broker": {
+    "cash": 10000.0,
+    "fee_rate": 0.001,
+    "slippage": 0.0005,
+    "short_rate": 0.05,
+    "fees_paid": 0.0,
+    "positions": {},
+    "trades": []
+  }
+}

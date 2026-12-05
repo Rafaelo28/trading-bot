@@ -1,0 +1,35 @@
+{
+  "name": "vorsichtig-btc",
+  "symbols": [
+    "BTCEUR"
+  ],
+  "interval": "4h",
+  "strategy": "trend_dip",
+  "params": {
+    "trend": 200,
+    "period": 14,
+    "buy_below": 35,
+    "sell_above": 65
+  },
+  "stop_loss": null,
+  "created": "2026-12-05T12:12:09.161721+00:00",
+  "start_cash": 10000.0,
+  "start_prices": {
+    "BTCEUR": 39648.52
+  },
+  "blocked": {},
+  "last_candle": "2026-12-05T08:00:00+00:00",
+  "last_prices": {
+    "BTCEUR": 39648.52
+  },
+  "last_update": "2026-12-05T12:12:09.661990+00:00",
+  "broker": {
+    "cash": 10000.0,
+    "fee_rate": 0.001,
+    "slippage": 0.0005,
+    "short_rate": 0.05,
+    "fees_paid": 0.0,
+    "positions": {},
+    "trades": []
+  }
+}
