@@ -169,7 +169,7 @@ def write_fleet_report(bot_cfgs: list[dict]) -> Path:
         rows.append([f"**{name}**", cfg.get("beschreibung", bot.strategy.title),
                      money(s["equity"]), pct(s["return"]),
                      pct(s["hold_return"]), ", ".join(pos) or "Bargeld",
-                     str(sum(1 for t in bot.broker.trades if t.pnl is not None))])
+                     str(len(bot.broker.trades))])
         for t in bot.broker.trades:
             trades.append((t.time, name, t))
 
