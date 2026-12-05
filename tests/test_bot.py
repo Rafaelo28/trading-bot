@@ -163,3 +163,9 @@ def test_parse_params_and_validation():
         make_strategy("sma_cross", {"fast": 50, "slow": 20})
     with pytest.raises(ValueError):
         make_strategy("sma_cross", {"gibtsnicht": 1})
+
+
+def test_benchmark_ignores_stop_loss():
+    df = candles([100] * 10 + [70, 60, 150])
+    (hold,) = compare({"A": df}, [], cash=1000, fee=0.0, slippage=0.0, stop_loss=0.1)
+    assert hold.metrics["final"] == pytest.approx(1500)

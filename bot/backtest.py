@@ -150,7 +150,8 @@ def compute_metrics(eq: pd.Series, trades: list[Trade], start_cash: float, fees_
 
 def benchmarks(dfs: dict[str, pd.DataFrame], **kwargs) -> list[BacktestResult]:
     """Kaufen & Halten des ersten Coins, bei mehreren Coins zusätzlich ein
-    gleich verteilter Korb aus allen."""
+    gleich verteilter Korb aus allen. Ohne Stop-Loss: reines Halten."""
+    kwargs = {k: v for k, v in kwargs.items() if k != "stop_loss"}
     syms = list(dfs)
     out = []
     r = run_backtest({syms[0]: dfs[syms[0]]}, BuyAndHold(), **kwargs)

@@ -6,23 +6,37 @@
 - Der Nutzer ist Einsteiger und möchte, dass alles **auf Deutsch und verständlich
   erklärt** wird. Ziel: gemeinsam ausprobieren, wie viel Plus ein Bot machen kann.
 - Ehrlich bleiben: Ergebnisse immer gegen Kaufen & Halten vergleichen, Gebühren und
-  Overfitting mitdenken.
+  Overfitting mitdenken (Train/Test).
+- Der Nutzer hat GitHub Pro (3.000 Actions-Minuten/Monat für private Repos).
+- Do-it (eigene Todo-App) darf benutzt werden; Erinnerung „Live-Ergebnisse anschauen“
+  steht am 12.12.2026 im Projekt Privat.
 
 ## Technik
 - Python 3, Abhängigkeiten: requests, pandas, numpy (pytest für Tests).
 - Daten: Binance Public Market Data `https://data-api.binance.vision/api/v3`
   (kein Key). `api.binance.com` ist aus der Cloud-Umgebung gesperrt, der
   data-api-Spiegel funktioniert. Ausweich-Quellen: Kraken, Coinbase.
-- Standard: `BTCEUR`, 10.000 € Spielgeld, 0,1 % Gebühr, 0,05 % Slippage.
-- Long-only, Zielposition 0 oder 1. Signal auf Kerze i -> Ausführung zum Open von i+1.
-- CLI und Ausgaben auf Deutsch: `python -m bot <preise|strategien|backtest|optimieren|live|schritt|status>`.
-- Live-Bots speichern in `runs/<name>/` (gitignored), Kurs-Cache in `data/cache/`.
-- Tests: `python -m pytest -q` (offline). Neue Strategien brauchen den No-Lookahead-Test
-  (läuft automatisch über alle Einträge in `STRATEGIES`).
+- Standard: `BTCEUR`, 10.000 € Spielgeld, 0,1 % Gebühr, 0,05 % Slippage, 5 %/Jahr Leihgebühr.
+- Broker: Positionen je Symbol, long (>0) und short (<0), Zielgewicht -1..1, kein Hebel.
+  Signal auf Kerze i -> Ausführung zum Open von i+1. Strategien liefern `weights(dfs)`.
+- Vergleichswerte (`benchmarks`) laufen immer OHNE Stop-Loss.
+- CLI auf Deutsch: `python -m bot <preise|strategien|backtest|optimieren|live|schritt|status|flotte>`.
+- Live-Bots: Ordner aus `BOT_RUNS_DIR` (lokal `runs/`, gitignored; GitHub: `live/`, committed).
+- GitHub Actions `.github/workflows/spielgeld-bots.yml`: stündlich `flotte` mit `bots.json`,
+  committet `live/` auf den Default-Branch. Vor eigenem Push daher erst fetch + merge.
+  Die Actions-API ist aus der Cloud-Sitzung gesperrt; Erfolg an „Bot-Stand“-Commits erkennen.
+- Ergebnisseite (Claude-Dashboard, Data-Typ): https://claude.ai/artifact/FJBbE5CQmcP8ftLGud8mYZ
+  Daten mit `python scripts/dashboard_daten.py <ordner>` erzeugen und die 4 JSON-Dateien
+  neu hochladen (live_bots.json ist nur ein Schnappschuss).
+- Tests: `python -m pytest -q` (offline). Neue Strategien bekommen den No-Lookahead-Test
+  automatisch (läuft über alle Einträge in `STRATEGIES`).
 
 ## Stand (05.12.2026)
-- 5 Strategien: buy_hold, sma_cross, rsi_dip, breakout, trend_dip.
-- BTC −48 % im letzten Jahr. 4 Jahre/4h: Kaufen&Halten +156 % (max. −62 %),
-  sma_cross 20/50 +85 % (max. −32 %). Kurze Kerzen verlieren durch Gebühren.
-- Ideen für später: Short-Seite (Spielgeld-Futures), mehrere Coins mit Momentum-Rotation,
-  Volatilitäts-Steuerung, Aktien über Alpaca-Paper-Konto, GitHub-Actions-Zeitplan.
+- 8 Strategien: buy_hold, sma_cross, rsi_dip, breakout, trend_dip, sma_ls, breakout_ls, rotation.
+- Live seit 05.12.2026: trend-btc (sma_cross 20/50, 4h), vorsichtig-btc (trend_dip, 4h),
+  trend-ls-btc (sma_ls 5/50, 1d, SL 15 %), ausbruch-ls-btc (breakout_ls 55/10, 1d, SL 15 %),
+  rotation (30/2/1, 1d, 5 Coins).
+- Ehrlicher Test (letzte ~15 Monate, BTC ca. −58 %): sma_ls +52 %, breakout_ls +39 %,
+  sma_cross +1 %, trend_dip −4 %, rotation −20 % (Training +1.243 % = Overfitting).
+- Ideen für später: Volatilitäts-Steuerung, Aktien über Alpaca-Paper-Konto,
+  Ausweich-Datenquelle (Kraken) falls Binance ausfällt.
