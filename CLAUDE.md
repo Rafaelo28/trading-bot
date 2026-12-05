@@ -29,7 +29,9 @@
   einzelne Pfade wie `actions/permissions` sind gesperrt. Erster Handlauf 05.12.2026: Erfolg.
 - Problem 05.12.2026: Der stündliche Zeitplan (cron) startete nicht von selbst (nur Handläufe),
   auch nicht nach Workflow aus-/einschalten. Vermutung: Workflow-Datei wurde vom Konto „claude“
-  committet. Lösung: Nutzer speichert die Datei einmal selbst auf github.com (Minute ändern).
+  committet. Nutzer hat die Datei um 17:22 UTC selbst gespeichert (cron jetzt :24) –
+  bis 21:35 UTC trotzdem kein Zeitplan-Lauf. Plan B, falls es so bleibt: externer Zeitgeber
+  (z. B. cron-job.org) startet stündlich den Workflow per API mit fein eingeschränktem Token.
 - Ergebnisseite (Claude-Dashboard, Data-Typ): https://claude.ai/artifact/FJBbE5CQmcP8ftLGud8mYZ
   Daten mit `python scripts/dashboard_daten.py <ordner>` erzeugen und die 4 JSON-Dateien
   neu hochladen (live_bots.json ist nur ein Schnappschuss).
