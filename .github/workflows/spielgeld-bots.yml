@@ -4,7 +4,7 @@ name: Spielgeld-Bots
 
 on:
   schedule:
-    - cron: "17 * * * *"   # jede Stunde um :17 (UTC); GitHub startet oft ein paar Minuten später
+    - cron: "24 * * * *"   # jede Stunde um :17 (UTC); GitHub startet oft ein paar Minuten später
   workflow_dispatch:        # zusätzlich per Knopf "Run workflow" startbar
 
 permissions:
