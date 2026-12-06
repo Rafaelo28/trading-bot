@@ -257,6 +257,13 @@ def cmd_flotte(args):
     cfg = json.loads(Path(args.datei).read_text())
     cash = float(cfg.get("kapital", 10_000))
     names, failed = [], 0
+    from . import live as live_mod
+    all_symbols = sorted({s.upper() for b in cfg["bots"] for s in b["symbole"]})
+    try:  # einmal für alle Bots: gleiche Kurse für alle in diesem Lauf
+        live_mod.PRICE_SNAPSHOT.clear()
+        live_mod.PRICE_SNAPSHOT.update(data.current_prices(all_symbols))
+    except Exception as e:  # dann holt sich jeder Bot seine Kurse selbst
+        print(f"! Gemeinsame Kurse nicht abrufbar: {e}")
     for b in cfg["bots"]:
         name = b["name"]
         try:

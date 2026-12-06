@@ -191,7 +191,14 @@ class LiveBot:
                         prices[self.symbols[0]]])
 
 
+# Gemeinsame Momentaufnahme der Kurse für einen Flotten-Lauf: Alle Bots rechnen
+# dann mit exakt denselben Preisen, z. B. für den Vergleich "Bitcoin gehalten".
+PRICE_SNAPSHOT: dict[str, float] = {}
+
+
 def _prices(symbols: list[str]) -> dict[str, float]:
+    if PRICE_SNAPSHOT and all(s in PRICE_SNAPSHOT for s in symbols):
+        return {s: PRICE_SNAPSHOT[s] for s in symbols}
     if len(symbols) == 1:
         return {symbols[0]: data.current_price(symbols[0])}
     return data.current_prices(symbols)

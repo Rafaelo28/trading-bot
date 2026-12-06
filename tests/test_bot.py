@@ -207,3 +207,11 @@ def test_live_window_gives_same_signal(key):
     full = strat.weights(dfs).iloc[-1]
     tail = strat.weights({s: df.iloc[-count:] for s, df in dfs.items()}).iloc[-1]
     pd.testing.assert_series_equal(full, tail, check_names=False)
+
+
+def test_fleet_price_snapshot_is_shared(monkeypatch):
+    from bot import live
+    monkeypatch.setattr(live, "PRICE_SNAPSHOT", {"BTCEUR": 40000.0, "ETHEUR": 1300.0})
+    monkeypatch.setattr(live.data, "current_price", lambda s: pytest.fail("kein Einzelabruf erwartet"))
+    assert live._prices(["BTCEUR"]) == {"BTCEUR": 40000.0}
+    assert live._prices(["ETHEUR", "BTCEUR"]) == {"ETHEUR": 1300.0, "BTCEUR": 40000.0}
