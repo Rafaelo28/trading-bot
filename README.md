@@ -100,7 +100,12 @@ Optional gibt es einen **Stop-Loss** (`--stop-loss 15` = Notausstieg bei 15 % Ve
 
 ---
 
-## 4. Ergebnisse (Stand 05.12.2026, je 10.000 € Spielgeld)
+## 4. Rückblick-Tests (Backtests): so haben wir die Bots ausgesucht
+
+> **Das sind keine echten Ergebnisse**, sondern Tests auf alten Kursen (Stand 05./06.12.2026).
+> Was die Bots wirklich verdienen oder verlieren, steht nur in
+> **[live/STATUS.md](live/STATUS.md)** und auf der Claude-Ergebnisseite: genau in Euro,
+> nach Gebühren, seit dem gemeinsamen Start aller 9 Bots am **06.12.2026 um 15:15 Uhr**.
 
 Bitcoin ist im letzten Jahr um rund **45 %** gefallen, davor gab es einen großen Anstieg.
 
@@ -178,8 +183,8 @@ sind Lehrbuch-Werte und wurden nicht auf diesen Daten ausgesucht.
   Einstellung.
 - 4h-Kerzen statt Tageskerzen brachten nichts außer doppelten Gebühren.
 
-Grafisch, mit Verlauf zum Antippen: die Claude-Ergebnisseite
-„Trading-Bot mit Spielgeld – Ergebnisse“.
+Die Zahlen dieses Abschnitts lassen sich mit `python scripts/backtest_daten.py <ordner>`
+und `python scripts/robustheit.py` neu berechnen.
 
 ---
 
@@ -268,6 +273,6 @@ bot/
   __main__.py    Kommandozeile (deutsch)
 bots.json        welche Bots live laufen
 live/            Stand der Live-Bots (wird stündlich aktualisiert)
-scripts/         Daten für die Ergebnisseite erzeugen
+scripts/         Daten für die Ergebnisseite (nur live), Backtests, Robustheits-Check
 tests/           automatische Tests
 ```

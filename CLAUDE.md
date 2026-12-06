@@ -10,6 +10,10 @@
 - Der Nutzer hat GitHub Pro (3.000 Actions-Minuten/Monat für private Repos).
 - Do-it (eigene Todo-App) darf benutzt werden; Erinnerung „Live-Ergebnisse anschauen“
   steht am 12.12.2026 im Projekt Privat.
+- **Ergebnisse = nur echte Live-Zahlen** (Wunsch vom 06.12.2026): keine Hochrechnungen/
+  Backtests auf der Ergebnisseite, sondern genau, wie viel jeder Bot seit dem Start in Euro
+  gewonnen oder verloren hat (nach Gebühren), mit Bitcoin-halten-Vergleich in Euro.
+  Backtests nur noch für Forschung/README.
 
 ## Technik
 - Python 3, Abhängigkeiten: requests, pandas, numpy (pytest für Tests).
@@ -34,25 +38,32 @@
   vom Nutzer ändern lassen. Plan B bei Bedarf: externer Zeitgeber (z. B. cron-job.org) startet
   stündlich per API mit fein eingeschränktem Token; Alternative: cron alle 30 Minuten.
 - Ergebnisseite (Claude-Dashboard, Data-Typ): https://claude.ai/artifact/FJBbE5CQmcP8ftLGud8mYZ
-  Daten mit `python scripts/dashboard_daten.py <ordner>` erzeugen und die 5 JSON-Dateien
-  neu hochladen (live_bots.json ist nur ein Schnappschuss). Seite hat 2 Diagramme
-  (Start-Bots / Verbesserte Bots, Serien über `data-series`), Härtetest-Tabelle.
+  Nur Live-Ergebnisse. Aktualisieren: `git fetch` + merge, dann
+  `python scripts/dashboard_daten.py <ordner>` (liest live/, kein Internet) und
+  live_bots.json + live_verlauf.json hochladen (upload_asset), datasets/live_bots und
+  datasets/live_verlauf per update auf die neue url + updated.at setzen.
+  Seite: Kacheln (Summe, bester/schlechtester Bot, Bitcoin gehalten), Tabelle je Bot,
+  2 Verlaufs-Diagramme (Gruppen über `data-series`). Backtests: `scripts/backtest_daten.py`.
+- STATUS.md: Gewinn/Verlust in € + %, Bitcoin gehalten in €, Summe aller Bots. Ein
+  Flotten-Lauf holt die Kurse einmal für alle Bots (`live.PRICE_SNAPSHOT`).
 - Tests: `python -m pytest -q` (offline). Neue Strategien bekommen den No-Lookahead-Test
   automatisch (läuft über alle Einträge in `STRATEGIES`).
 
 ## Stand (06.12.2026)
+- **Neustart aller 9 Bots am 06.12.2026 um 15:15 Uhr** (gemeinsam, je 10.000 €, gleiche
+  Startkurse). Alter Stand 05./06.12. nur noch in der Git-Historie (vor Commit 7e86bfa).
 - 10 Strategien: buy_hold, sma_cross, rsi_dip, breakout, trend_dip, sma_ls, breakout_ls, rotation,
   trend_mix (Trend-Abstimmung 20/50/100/200 + Risiko-Steuerung `vol`, optional `short`-Anteil),
   trend_korb (trend_mix je Coin, Geld zu gleichen Teilen).
-- Start-Bots seit 05.12.2026 (Gruppe in bots.json): trend-btc (sma_cross 20/50, 4h),
+- Gruppe „Erste Bots“: trend-btc (sma_cross 20/50, 4h),
   vorsichtig-btc (trend_dip, 4h), trend-ls-btc (sma_ls 5/50, 1d, SL 15 %),
   ausbruch-ls-btc (breakout_ls 55/10, 1d, SL 15 %), rotation (30/2/1, 1d, 5 Coins).
-- Verbesserte Bots seit 06.12.2026: trend-mix-btc (0/0.5), trend-mix-ls-btc (0.5/0.5),
+- Gruppe „Verbesserte Bots“: trend-mix-btc (0/0.5), trend-mix-ls-btc (0.5/0.5),
   trend-korb (0/0.5, 5 Coins), trend-korb-ls (0.5/0.5, 5 Coins), alle Tageskerzen, ohne Stop-Loss.
 - Ehrlicher Test (letzte ~15 Monate, BTC ca. −60 %): sma_ls +60 %, breakout_ls +46 %,
   trend_mix ½ short +24 %, trend_korb ½ short +29 %, trend_korb long +6 %, trend_mix long −6 %,
   rotation −16 %, sma_cross 20/50 −24 %.
-- Härtetest 2018–2026 auf 5 USDT-Coins (`scripts/dashboard_daten.py`, haertetest.json):
+- Härtetest 2018–2026 auf 5 USDT-Coins (`scripts/backtest_daten.py`, haertetest.json):
   trend_mix long Sharpe 1,02 / schlimmster Absturz −48 % (alte Bots 0,74–0,77 / −75 bis −95 %),
   trend_korb Sharpe 1,48 / −24 %. Robust gegen andere Längen und Vol-Ziele (30–80 %).
   4h statt 1d bringt nichts. Band 0,25 im Korb besser als 0,05/0,1.
