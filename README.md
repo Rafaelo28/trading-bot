@@ -5,7 +5,7 @@ Bots, die mit **echten Live-Kursen** handeln, aber **nur mit Spielgeld**
 keine Anmeldung.
 
 **👉 Aktueller Live-Stand: [live/STATUS.md](live/STATUS.md)**. Ein GitHub-Zeitplan
-lässt fünf Bots jede Stunde rechnen und aktualisiert diese Seite.
+lässt neun Bots etwa stündlich rechnen und aktualisiert diese Seite.
 
 ---
 
@@ -83,6 +83,17 @@ Deshalb trennt der Befehl `optimieren` die Daten: Er sucht auf 70 % der Daten
 | `sma_ls` | Trendfolger **long & short**: im Abwärtstrend wird auf fallende Kurse gesetzt |
 | `breakout_ls` | Ausbruch **long & short**: neues Tief = Wette auf weiter fallende Kurse |
 | `rotation` | **Coin-Rotation**: hält die stärksten von 5 Coins (BTC, ETH, SOL, XRP, BNB), sonst Bargeld |
+| `trend_mix` | **Trend-Abstimmung mit Risiko-Steuerung** (siehe unten). `short` = Anteil für Leerverkauf (0 bis 1), `vol` = Ziel-Schwankung pro Jahr (0.5 = 50 %, 0 = aus) |
+| `trend_korb` | `trend_mix` für mehrere Coins gleichzeitig, jeder Coin bekommt ein gleich großes Stück vom Geld |
+
+**Die Trend-Abstimmung (`trend_mix`) kurz erklärt:**
+1. Vier Trend-Messer stimmen ab: Liegt der Kurs über seinem Durchschnitt der letzten
+   20, 50, 100 und 200 Tage? Jede Ja-Stimme heißt: ein Viertel investieren.
+   Statt auf *eine* Einstellung zu wetten, entscheidet die Mehrheit. Das ist robuster.
+2. **Risiko-Steuerung:** Schwankt der Kurs gerade stärker als `vol` (z. B. 50 % im Jahr),
+   wird die Position im selben Verhältnis kleiner. In wilden Crash-Phasen ist der Bot
+   also automatisch vorsichtiger.
+3. Mit `short=0.5` setzt er bei Nein-Stimmen mit halber Größe auf fallende Kurse.
 
 Alle lassen sich mit `--param` anpassen, z. B. `--param fast=10 --param slow=100`.
 Optional gibt es einen **Stop-Loss** (`--stop-loss 15` = Notausstieg bei 15 % Verlust).
@@ -93,7 +104,7 @@ Optional gibt es einen **Stop-Loss** (`--stop-loss 15` = Notausstieg bei 15 % Ve
 
 Bitcoin ist im letzten Jahr um rund **45 %** gefallen, davor gab es einen großen Anstieg.
 
-**Backtest der fünf Live-Bots (letzte 4 Jahre / letzte 12 Monate):**
+**Backtest der fünf Start-Bots (letzte 4 Jahre / letzte 12 Monate):**
 
 | Bot | Rendite 4 Jahre | max. Absturz | Rendite 12 Monate |
 |---|---:|---:|---:|
@@ -125,6 +136,47 @@ dort deshalb zu gut aus. **Der ehrliche Test** auf den unbekannten letzten ~15 M
    kam aus **einem einzigen** XRP-Trade Ende 2024. Im Test: −20 %.
 5. **Kurze Kerzen (1 Minute, 1 Stunde) sind fast immer schlechter**, weil die Gebühren
    alles auffressen.
+
+### Die verbesserten Bots (seit 06.12.2026)
+
+Die Bots oben haben ein Problem: Ihre Einstellungen wurden auf Bitcoin in genau diesen
+Jahren ausgesucht. Auf anderen Coins sehen sie viel schlechter aus. Der **Trendfolger
+long & short** hätte zum Beispiel auf XRP **95 %** verloren. Deshalb gibt es vier neue Bots
+mit der **Trend-Abstimmung**. Ihre Einstellungen (20/50/100/200 Tage, 50 % Ziel-Schwankung)
+sind Lehrbuch-Werte und wurden nicht auf diesen Daten ausgesucht.
+
+**Härtetest: jeder Bot mit seiner Live-Einstellung seit 2018 auf 5 Coins einzeln**
+(BTC, ETH, BNB, XRP, SOL in US-Dollar). Die Korb-Bots laufen auf einem Korb aus 4 Coins seit 2019:
+
+| Bot | Coins im Plus | Rendite pro Jahr (Median) | schlimmster Absturz | Sharpe |
+|---|---:|---:|---:|---:|
+| Coin kaufen & halten | 5 von 5 | +21 % | −96 % | 0,67 |
+| Trendfolger, nur long (4h) | 5 von 5 | +32 % | −75 % | 0,77 |
+| Rücksetzer im Aufwärtstrend (4h) | 2 von 5 | −2 % | −63 % | 0,22 |
+| Trendfolger long & short | 4 von 5 | +41 % | −95 % | 0,75 |
+| Ausbruch long & short | 5 von 5 | +31 % | −82 % | 0,74 |
+| **Trend-Abstimmung, nur long** | 5 von 5 | +34 % | **−48 %** | **1,02** |
+| **Trend-Abstimmung, halb short** | 5 von 5 | +36 % | −75 % | 0,96 |
+| Korb kaufen & halten | – | +49 % | −72 % | 0,92 |
+| Coin-Rotation | – | +99 %* | −58 % | 1,37 |
+| **Trend-Abstimmung, 5 Coins, nur long** | – | +42 % | **−24 %** | **1,48** |
+| **Trend-Abstimmung, 5 Coins, halb short** | – | +41 % | **−26 %** | 1,42 |
+
+\* Die Rotation wurde auf diesen Jahren ausgesucht (siehe ehrlicher Test oben: −20 %).
+
+**Sharpe** = Gewinn im Verhältnis zur Schwankung. Über 1 ist sehr gut, unter 0,5 schwach.
+
+**Ehrlich gesagt:**
+- Die neuen Bots sind **nicht in jedem Zeitraum die Sieger**. Im reinen Absturz der
+  letzten 15 Monate (Bitcoin rund −60 %) war der volle Leerverkauf besser:
+  `sma_ls` +60 %, Trend-Abstimmung halb short +24 %, im Korb +29 %.
+- Ihre Stärke: Sie funktionieren auf **allen** Coins und in **allen** Jahren und haben
+  die **kleinsten Abstürze**. Darum sind sie die besseren Kandidaten für die Zukunft.
+- Ganz blind ist auch dieser Test nicht: Wir kannten die Kurse schon. Wir haben aber
+  geprüft, dass das Ergebnis kaum davon abhängt, ob man z. B. 15/40/80/160 Tage oder
+  30 % bis 80 % Ziel-Schwankung nimmt. Es ist also kein Glückstreffer einer einzigen
+  Einstellung.
+- 4h-Kerzen statt Tageskerzen brachten nichts außer doppelten Gebühren.
 
 Grafisch, mit Verlauf zum Antippen: die Claude-Ergebnisseite
 „Trading-Bot mit Spielgeld – Ergebnisse“.
@@ -170,11 +222,13 @@ Hilfe zu jedem Befehl: `python -m bot backtest --hilfe`
 
 ## 7. Rund um die Uhr: der GitHub-Zeitplan
 
-Die Datei `.github/workflows/spielgeld-bots.yml` startet **jede Stunde** (um ca. :17 Uhr UTC)
+Die Datei `.github/workflows/spielgeld-bots.yml` startet **jede Stunde** (um ca. :24 Uhr UTC,
+GitHub lässt aber manchmal einen Lauf ausfallen)
 `python -m bot flotte`. Alle Bots aus **`bots.json`** machen dann einen Schritt, und der
 Stand wird im Ordner **`live/`** gespeichert:
 
-- `live/STATUS.md`: Übersicht mit Grafik und letzten Trades
+- `live/STATUS.md`: Übersicht mit Grafik und letzten Trades; Bots mit demselben
+  Feld `"gruppe"` in `bots.json` bekommen eine gemeinsame Tabelle und Grafik
 - `live/<bot>/state.json`, `trades.csv`, `equity.csv`: alle Details
 
 **Selbst starten:** Auf GitHub unter *Actions → Spielgeld-Bots → Run workflow*.

@@ -34,17 +34,28 @@
   vom Nutzer ändern lassen. Plan B bei Bedarf: externer Zeitgeber (z. B. cron-job.org) startet
   stündlich per API mit fein eingeschränktem Token; Alternative: cron alle 30 Minuten.
 - Ergebnisseite (Claude-Dashboard, Data-Typ): https://claude.ai/artifact/FJBbE5CQmcP8ftLGud8mYZ
-  Daten mit `python scripts/dashboard_daten.py <ordner>` erzeugen und die 4 JSON-Dateien
-  neu hochladen (live_bots.json ist nur ein Schnappschuss).
+  Daten mit `python scripts/dashboard_daten.py <ordner>` erzeugen und die 5 JSON-Dateien
+  neu hochladen (live_bots.json ist nur ein Schnappschuss). Seite hat 2 Diagramme
+  (Start-Bots / Verbesserte Bots, Serien über `data-series`), Härtetest-Tabelle.
 - Tests: `python -m pytest -q` (offline). Neue Strategien bekommen den No-Lookahead-Test
   automatisch (läuft über alle Einträge in `STRATEGIES`).
 
-## Stand (05.12.2026)
-- 8 Strategien: buy_hold, sma_cross, rsi_dip, breakout, trend_dip, sma_ls, breakout_ls, rotation.
-- Live seit 05.12.2026: trend-btc (sma_cross 20/50, 4h), vorsichtig-btc (trend_dip, 4h),
-  trend-ls-btc (sma_ls 5/50, 1d, SL 15 %), ausbruch-ls-btc (breakout_ls 55/10, 1d, SL 15 %),
-  rotation (30/2/1, 1d, 5 Coins).
-- Ehrlicher Test (letzte ~15 Monate, BTC ca. −58 %): sma_ls +52 %, breakout_ls +39 %,
-  sma_cross +1 %, trend_dip −4 %, rotation −20 % (Training +1.243 % = Overfitting).
-- Ideen für später: Volatilitäts-Steuerung, Aktien über Alpaca-Paper-Konto,
-  Ausweich-Datenquelle (Kraken) falls Binance ausfällt.
+## Stand (06.12.2026)
+- 10 Strategien: buy_hold, sma_cross, rsi_dip, breakout, trend_dip, sma_ls, breakout_ls, rotation,
+  trend_mix (Trend-Abstimmung 20/50/100/200 + Risiko-Steuerung `vol`, optional `short`-Anteil),
+  trend_korb (trend_mix je Coin, Geld zu gleichen Teilen).
+- Start-Bots seit 05.12.2026 (Gruppe in bots.json): trend-btc (sma_cross 20/50, 4h),
+  vorsichtig-btc (trend_dip, 4h), trend-ls-btc (sma_ls 5/50, 1d, SL 15 %),
+  ausbruch-ls-btc (breakout_ls 55/10, 1d, SL 15 %), rotation (30/2/1, 1d, 5 Coins).
+- Verbesserte Bots seit 06.12.2026: trend-mix-btc (0/0.5), trend-mix-ls-btc (0.5/0.5),
+  trend-korb (0/0.5, 5 Coins), trend-korb-ls (0.5/0.5, 5 Coins), alle Tageskerzen, ohne Stop-Loss.
+- Ehrlicher Test (letzte ~15 Monate, BTC ca. −60 %): sma_ls +60 %, breakout_ls +46 %,
+  trend_mix ½ short +24 %, trend_korb ½ short +29 %, trend_korb long +6 %, trend_mix long −6 %,
+  rotation −16 %, sma_cross 20/50 −24 %.
+- Härtetest 2018–2026 auf 5 USDT-Coins (`scripts/dashboard_daten.py`, haertetest.json):
+  trend_mix long Sharpe 1,02 / schlimmster Absturz −48 % (alte Bots 0,74–0,77 / −75 bis −95 %),
+  trend_korb Sharpe 1,48 / −24 %. Robust gegen andere Längen und Vol-Ziele (30–80 %).
+  4h statt 1d bringt nichts. Band 0,25 im Korb besser als 0,05/0,1.
+- Robustheits-Check: `python scripts/robustheit.py`; Ergebnisse in README Abschnitt 4.
+- Ideen für später: Aktien über Alpaca-Paper-Konto, Ausweich-Datenquelle (Kraken) falls
+  Binance ausfällt, Kombi-Bot (Korb + Rotation) – im Test mehr Rendite, aber mehr Absturz.

@@ -1,10 +1,13 @@
 """Erzeugt die Daten für die Ergebnisseite (Claude-Dashboard).
 
 Aufruf:  python scripts/dashboard_daten.py <ausgabe-ordner>
-Schreibt vier JSON-Dateien ({rows, meta}):
+Schreibt fünf JSON-Dateien ({rows, meta}):
   backtest_kurven.json   Depotwert pro Tag, letzte 4 Jahre, je Bot + Bitcoin halten
   backtest_tabelle.json  Kennzahlen je Bot für 4 Jahre und das letzte Jahr
-  train_test.json        Parameter-Suche: Training vs. unbekannter Test-Zeitraum
+  train_test.json        Parameter-Suche: Training vs. unbekannter Test-Zeitraum,
+                         dazu die Einstellung des Live-Bots im selben Test-Zeitraum
+  haertetest.json        jeder Bot seit 2018 auf 5 Coins einzeln (USDT-Paare, weil
+                         die Euro-Paare erst 2020 beginnen); Korb-Bots auf 4 Coins
   live_bots.json         aktueller Stand der Live-Bots (aus live/)
 Nur Spielgeld; Kurse von Binance Public Market Data.
 """
@@ -15,6 +18,7 @@ import os
 import sys
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -29,6 +33,13 @@ from bot.strategies import STRATEGIES, make_strategy  # noqa: E402
 DAYS_LONG, DAYS_SHORT = 4 * 365, 365
 CASH = 10_000.0
 
+# Härtetest: lange Geschichte in US-Dollar-Paaren (Startdatum je Coin = erste Kurse
+# plus genug Vorlauf für die 200-Tage-Linie)
+HAERTE_COINS = {"BTC": ("BTCUSDT", "2018-03-15"), "ETH": ("ETHUSDT", "2018-03-15"),
+                "BNB": ("BNBUSDT", "2018-06-01"), "XRP": ("XRPUSDT", "2019-01-01"),
+                "SOL": ("SOLUSDT", "2021-03-15")}
+HAERTE_KORB = (["BTCUSDT", "ETHUSDT", "BNBUSDT", "XRPUSDT"], "2019-01-01")
+
 
 def load(symbols: list[str], interval: str, days: int, warmup: int) -> dict:
     minutes = data.interval_minutes(interval)
@@ -38,6 +49,48 @@ def load(symbols: list[str], interval: str, days: int, warmup: int) -> dict:
 
 def r2(x: float) -> float:
     return round(float(x), 4)
+
+
+def haertetest(cfg: dict) -> list[dict]:
+    """Jeder Bot mit seiner Live-Einstellung über viele Jahre und Coins."""
+    t0 = pd.Timestamp("2017-01-01", tz="UTC")
+    hist = {}
+
+    def candles(sym, iv):
+        if (sym, iv) not in hist:
+            hist[sym, iv] = data.load_history(sym, iv, t0)
+        return hist[sym, iv]
+
+    def row(name, desc, tested, results):
+        ms = [r.metrics for r in results]
+        cagr = [m["cagr"] for m in ms]
+        return {"bot": name, "beschreibung": desc, "getestet": tested,
+                "im_plus": f"{sum(m['return'] > 0 for m in ms)} von {len(ms)}" if len(ms) > 1 else "–",
+                "rendite_jahr": r2(np.nanmedian(cagr)), "absturz": r2(min(m["max_drawdown"] for m in ms)),
+                "sharpe": round(float(np.mean([m["sharpe"] for m in ms])), 2)}
+
+    from bot.strategies import BuyAndHold
+    coins = list(HAERTE_COINS.values())
+    rows = [row("coin-halten", "Coin kaufen & halten", "5 Coins einzeln",
+                [run_backtest({s: candles(s, "1d")}, BuyAndHold(), start=pd.Timestamp(st, tz="UTC"), cash=CASH)
+                 for s, st in coins])]
+    korb_syms, korb_start = HAERTE_KORB
+    korb_st = pd.Timestamp(korb_start, tz="UTC")
+    rows_korb = [row("korb-halten", "Korb kaufen & halten", "Korb aus 4 Coins",
+                     [run_backtest({s: candles(s, "1d") for s in korb_syms}, BuyAndHold(), start=korb_st, cash=CASH)])]
+    for b in cfg["bots"]:
+        strat = make_strategy(b["strategie"], b.get("param", {}))
+        stop = b.get("stop_loss")
+        kw = {"cash": CASH, "stop_loss": stop / 100 if stop else None}
+        if strat.multi:
+            dfs = {s: candles(s, b["intervall"]) for s in korb_syms}
+            rows_korb.append(row(b["name"], b["beschreibung"], "Korb aus 4 Coins",
+                                 [run_backtest(dfs, strat, start=korb_st, **kw)]))
+        else:
+            res = [run_backtest({s: candles(s, b["intervall"])}, strat, start=pd.Timestamp(st, tz="UTC"), **kw)
+                   for s, st in coins]
+            rows.append(row(b["name"], b["beschreibung"], "5 Coins einzeln", res))
+    return rows + rows_korb
 
 
 def main(out_dir: Path):
@@ -68,12 +121,17 @@ def main(out_dir: Path):
         # ehrlicher Test: Parameter nur auf den ersten 70 % suchen, dann auf dem Rest prüfen
         cls = STRATEGIES[b["strategie"]]
         warm = max(v.warmup() for v in cls.variants())
-        opt = optimize(load(b["symbole"], b["intervall"], DAYS_LONG, warm), cls, score="sharpe", **kw)
+        opt_data = load(b["symbole"], b["intervall"], DAYS_LONG, warm)
+        opt = optimize(opt_data, cls, score="sharpe", **kw)
+        own = run_backtest(opt_data if strat.multi else {b["symbole"][0]: opt_data[b["symbole"][0]]},
+                           strat, start=opt["test_period"][0], **kw)
         tt.append({
             "bot": b["name"], "beschreibung": b["beschreibung"],
             "sieger": opt["best"].short,
             "rendite_training": r2(opt["ranking"][0][1].metrics["return"]),
             "rendite_test": r2(opt["test_best"].metrics["return"]),
+            "rendite_test_bot": r2(own.metrics["return"]),
+            "einstellung_bot": strat.short,
             "bitcoin_test": r2(opt["test_hold"][0].metrics["return"]),
             "test_von": opt["test_period"][0].strftime("%Y-%m-%d"),
             "test_bis": opt["test_period"][1].strftime("%Y-%m-%d"),
@@ -111,8 +169,9 @@ def main(out_dir: Path):
                                         f"Kerzen bis {now.strftime('%Y-%m-%d %H:%M')} UTC"},
             {"label": "Annahmen", "value": "10.000 € Spielgeld, 0,1 % Gebühr, 0,05 % Slippage, "
                                            "5 % Leihgebühr pro Jahr für Shorts"}]
+    haerte = haertetest(cfg)
     for fname, rows in (("backtest_kurven", curves), ("backtest_tabelle", table),
-                        ("train_test", tt), ("live_bots", live)):
+                        ("train_test", tt), ("haertetest", haerte), ("live_bots", live)):
         (out_dir / f"{fname}.json").write_text(json.dumps({"rows": rows, "meta": meta}, ensure_ascii=False))
         print(f"{fname}.json: {len(rows)} Zeilen")
 
