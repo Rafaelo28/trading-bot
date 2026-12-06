@@ -1,10 +1,10 @@
-# Trading-Bot mit Spielgeld 🤖📈
+# Trading-Bot mit Spielgeld
 
 Bots, die mit **echten Live-Kursen** handeln, aber **nur mit Spielgeld**
 („Paper Trading“). Es wird nie echtes Geld bewegt, es gibt kein Börsenkonto und
 keine Anmeldung.
 
-**👉 Aktueller Live-Stand: [live/STATUS.md](live/STATUS.md)**. Ein GitHub-Zeitplan
+**Aktueller Live-Stand: [live/STATUS.md](live/STATUS.md)**. Ein GitHub-Zeitplan
 lässt neun Bots etwa stündlich rechnen und aktualisiert diese Seite.
 
 ---
@@ -253,7 +253,7 @@ keine Strategie in die Zukunft schaut.
 
 ---
 
-> ⚠️ **Ehrlicher Hinweis:** Gute Backtest-Ergebnisse garantieren nichts für die Zukunft.
+> **Ehrlicher Hinweis:** Gute Backtest-Ergebnisse garantieren nichts für die Zukunft.
 > Die allermeisten Trading-Bots schlagen nach Kosten nicht einfaches Kaufen & Halten.
 > Leerverkäufe sind mit echtem Geld besonders riskant. Dieses Projekt ist zum Lernen und
 > Ausprobieren gedacht, **nur mit Spielgeld**.
