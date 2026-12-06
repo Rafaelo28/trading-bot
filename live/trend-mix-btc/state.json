@@ -1,0 +1,33 @@
+{
+  "name": "trend-mix-btc",
+  "symbols": [
+    "BTCEUR"
+  ],
+  "interval": "1d",
+  "strategy": "trend_mix",
+  "params": {
+    "short": 0,
+    "vol": 0.5
+  },
+  "stop_loss": null,
+  "created": "2026-12-06T14:15:37.400074+00:00",
+  "start_cash": 10000.0,
+  "start_prices": {
+    "BTCEUR": 42672.13
+  },
+  "blocked": {},
+  "last_candle": "2026-12-05T00:00:00+00:00",
+  "last_prices": {
+    "BTCEUR": 42672.13
+  },
+  "last_update": "2026-12-06T14:15:37.523401+00:00",
+  "broker": {
+    "cash": 10000.0,
+    "fee_rate": 0.001,
+    "slippage": 0.0005,
+    "short_rate": 0.05,
+    "fees_paid": 0.0,
+    "positions": {},
+    "trades": []
+  }
+}

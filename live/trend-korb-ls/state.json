@@ -1,0 +1,127 @@
+{
+  "name": "trend-korb-ls",
+  "symbols": [
+    "BTCEUR",
+    "ETHEUR",
+    "SOLEUR",
+    "XRPEUR",
+    "BNBEUR"
+  ],
+  "interval": "1d",
+  "strategy": "trend_korb",
+  "params": {
+    "short": 0.5,
+    "vol": 0.5
+  },
+  "stop_loss": null,
+  "created": "2026-12-06T14:15:38.274412+00:00",
+  "start_cash": 10000.0,
+  "start_prices": {
+    "BTCEUR": 42672.13,
+    "ETHEUR": 1321.35,
+    "SOLEUR": 56.48,
+    "XRPEUR": 0.7146,
+    "BNBEUR": 419.32
+  },
+  "blocked": {},
+  "last_candle": "2026-12-05T00:00:00+00:00",
+  "last_prices": {
+    "BTCEUR": 42672.13,
+    "ETHEUR": 1321.35,
+    "SOLEUR": 56.48,
+    "XRPEUR": 0.7146,
+    "BNBEUR": 419.32
+  },
+  "last_update": "2026-12-06T14:15:38.888989+00:00",
+  "broker": {
+    "cash": 13305.339030211204,
+    "fee_rate": 0.001,
+    "slippage": 0.0005,
+    "short_rate": 0.05,
+    "fees_paid": 3.3086476778890925,
+    "positions": {
+      "ETHEUR": {
+        "qty": -0.5453394472864959,
+        "avg_price": 1320.689325,
+        "open_fees": 0.7202239865326754
+      },
+      "BTCEUR": {
+        "qty": -0.016503978240489027,
+        "avg_price": 42650.793935,
+        "open_fees": 0.7039077750428214
+      },
+      "XRPEUR": {
+        "qty": -915.6169375114491,
+        "avg_price": 0.7142427,
+        "open_fees": 0.6539727136139087
+      },
+      "BNBEUR": {
+        "qty": -1.4841229989653832,
+        "avg_price": 419.11034000000006,
+        "open_fees": 0.6220112946982015
+      },
+      "SOLEUR": {
+        "qty": -10.779679995831577,
+        "avg_price": 56.45175999999999,
+        "open_fees": 0.6085319080014852
+      }
+    },
+    "trades": [
+      {
+        "time": "2026-12-06T14:15:38.896693+00:00",
+        "symbol": "ETHEUR",
+        "side": "LEERVERKAUF",
+        "price": 1320.689325,
+        "qty": 0.5453394472864959,
+        "value": 720.2239865326753,
+        "fee": 0.7202239865326754,
+        "pnl": null,
+        "reason": "Signal trend_korb 0.5/0.5"
+      },
+      {
+        "time": "2026-12-06T14:15:38.896732+00:00",
+        "symbol": "BTCEUR",
+        "side": "LEERVERKAUF",
+        "price": 42650.793935,
+        "qty": 0.016503978240489027,
+        "value": 703.9077750428214,
+        "fee": 0.7039077750428214,
+        "pnl": null,
+        "reason": "Signal trend_korb 0.5/0.5"
+      },
+      {
+        "time": "2026-12-06T14:15:38.896747+00:00",
+        "symbol": "XRPEUR",
+        "side": "LEERVERKAUF",
+        "price": 0.7142427,
+        "qty": 915.6169375114491,
+        "value": 653.9727136139087,
+        "fee": 0.6539727136139087,
+        "pnl": null,
+        "reason": "Signal trend_korb 0.5/0.5"
+      },
+      {
+        "time": "2026-12-06T14:15:38.896757+00:00",
+        "symbol": "BNBEUR",
+        "side": "LEERVERKAUF",
+        "price": 419.11034,
+        "qty": 1.4841229989653832,
+        "value": 622.0112946982015,
+        "fee": 0.6220112946982015,
+        "pnl": null,
+        "reason": "Signal trend_korb 0.5/0.5"
+      },
+      {
+        "time": "2026-12-06T14:15:38.896767+00:00",
+        "symbol": "SOLEUR",
+        "side": "LEERVERKAUF",
+        "price": 56.45176,
+        "qty": 10.779679995831577,
+        "value": 608.5319080014851,
+        "fee": 0.6085319080014852,
+        "pnl": null,
+        "reason": "Signal trend_korb 0.5/0.5"
+      }
+    ]
+  }
+}

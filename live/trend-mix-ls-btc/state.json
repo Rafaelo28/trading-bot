@@ -1,0 +1,51 @@
+{
+  "name": "trend-mix-ls-btc",
+  "symbols": [
+    "BTCEUR"
+  ],
+  "interval": "1d",
+  "strategy": "trend_mix",
+  "params": {
+    "short": 0.5,
+    "vol": 0.5
+  },
+  "stop_loss": null,
+  "created": "2026-12-06T14:15:37.526299+00:00",
+  "start_cash": 10000.0,
+  "start_prices": {
+    "BTCEUR": 42672.13
+  },
+  "blocked": {},
+  "last_candle": "2026-12-05T00:00:00+00:00",
+  "last_prices": {
+    "BTCEUR": 42672.13
+  },
+  "last_update": "2026-12-06T14:15:37.650001+00:00",
+  "broker": {
+    "cash": 13516.399288952562,
+    "fee_rate": 0.001,
+    "slippage": 0.0005,
+    "short_rate": 0.05,
+    "fees_paid": 3.5199192081607236,
+    "positions": {
+      "BTCEUR": {
+        "qty": -0.08252880857329634,
+        "avg_price": 42650.793935,
+        "open_fees": 3.5199192081607236
+      }
+    },
+    "trades": [
+      {
+        "time": "2026-12-06T14:15:37.651978+00:00",
+        "symbol": "BTCEUR",
+        "side": "LEERVERKAUF",
+        "price": 42650.793935,
+        "qty": 0.08252880857329634,
+        "value": 3519.9192081607234,
+        "fee": 3.5199192081607236,
+        "pnl": null,
+        "reason": "Signal trend_mix 0.5/0.5"
+      }
+    ]
+  }
+}
