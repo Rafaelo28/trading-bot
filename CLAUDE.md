@@ -27,11 +27,12 @@
   Aus der Cloud-Sitzung gehen `gh api repos/Rafaelo28/trading-bot/actions/runs` (Läufe lesen,
   auch `/jobs`) und `-X POST .../actions/workflows/<id>/dispatches -f ref=<branch>` (Lauf starten);
   einzelne Pfade wie `actions/permissions` sind gesperrt. Erster Handlauf 05.12.2026: Erfolg.
-- Problem 05.12.2026: Der stündliche Zeitplan (cron) startete nicht von selbst (nur Handläufe),
-  auch nicht nach Workflow aus-/einschalten. Vermutung: Workflow-Datei wurde vom Konto „claude“
-  committet. Nutzer hat die Datei um 17:22 UTC selbst gespeichert (cron jetzt :24) –
-  bis 21:35 UTC trotzdem kein Zeitplan-Lauf. Plan B, falls es so bleibt: externer Zeitgeber
-  (z. B. cron-job.org) startet stündlich den Workflow per API mit fein eingeschränktem Token.
+- Zeitplan: Nach Einrichtung (05.12. 12:12 UTC) lief der cron zunächst gar nicht; erst nachdem
+  der Nutzer die Datei selbst gespeichert hatte (17:22 UTC, cron jetzt :24), kam der erste
+  Zeitplan-Lauf um 23:23 UTC. Danach unregelmäßig (z. B. 04:10 UTC, Lücken von mehreren
+  Stunden) – GitHub lässt Zeitplan-Läufe unter Last ausfallen. Workflow-Datei möglichst nur
+  vom Nutzer ändern lassen. Plan B bei Bedarf: externer Zeitgeber (z. B. cron-job.org) startet
+  stündlich per API mit fein eingeschränktem Token; Alternative: cron alle 30 Minuten.
 - Ergebnisseite (Claude-Dashboard, Data-Typ): https://claude.ai/artifact/FJBbE5CQmcP8ftLGud8mYZ
   Daten mit `python scripts/dashboard_daten.py <ordner>` erzeugen und die 4 JSON-Dateien
   neu hochladen (live_bots.json ist nur ein Schnappschuss).
