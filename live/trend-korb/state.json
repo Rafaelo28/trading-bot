@@ -1,0 +1,45 @@
+{
+  "name": "trend-korb",
+  "symbols": [
+    "BTCEUR",
+    "ETHEUR",
+    "SOLEUR",
+    "XRPEUR",
+    "BNBEUR"
+  ],
+  "interval": "1d",
+  "strategy": "trend_korb",
+  "params": {
+    "short": 0,
+    "vol": 0.5
+  },
+  "stop_loss": null,
+  "created": "2026-12-06T13:53:22.083203+00:00",
+  "start_cash": 10000.0,
+  "start_prices": {
+    "BTCEUR": 42618.34,
+    "ETHEUR": 1312.86,
+    "BNBEUR": 415.82,
+    "XRPEUR": 0.7129,
+    "SOLEUR": 56.23
+  },
+  "blocked": {},
+  "last_candle": "2026-12-05T00:00:00+00:00",
+  "last_prices": {
+    "BTCEUR": 42618.34,
+    "ETHEUR": 1312.86,
+    "BNBEUR": 415.82,
+    "XRPEUR": 0.7129,
+    "SOLEUR": 56.23
+  },
+  "last_update": "2026-12-06T13:53:23.501120+00:00",
+  "broker": {
+    "cash": 10000.0,
+    "fee_rate": 0.001,
+    "slippage": 0.0005,
+    "short_rate": 0.05,
+    "fees_paid": 0.0,
+    "positions": {},
+    "trades": []
+  }
+}

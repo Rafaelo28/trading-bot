@@ -22,20 +22,20 @@
 <line class="grid" x1="64" y1="72.0" x2="776" y2="72.0" stroke-width="1"/>
 <text class="t" x="56" y="76.0" text-anchor="end" style="font-variant-numeric:tabular-nums">10.500 €</text>
 <text class="t" x="64.0" y="388" text-anchor="start">05.12. 13:12</text>
-<text class="t" x="206.4" y="388" text-anchor="middle">05.12. 18:18</text>
-<text class="t" x="348.8" y="388" text-anchor="middle">05.12. 23:25</text>
-<text class="t" x="491.2" y="388" text-anchor="middle">06.12. 04:32</text>
-<text class="t" x="633.6" y="388" text-anchor="middle">06.12. 09:39</text>
-<text class="t" x="776.0" y="388" text-anchor="end">06.12. 14:45</text>
-<polyline class="b" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,170.0 106.8,199.2 189.9,164.8 325.9,124.1 376.0,178.2 509.0,109.3 776.0,25.9"/>
-<polyline class="s0" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,170.0 106.8,170.0 189.9,170.0 325.9,170.0 376.0,170.0 509.0,170.0 776.0,170.0"/>
-<polyline class="s1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,170.0 106.8,170.0 189.9,170.0 325.9,170.0 376.0,170.0 509.0,170.0 776.0,170.0"/>
-<polyline class="s2" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,172.9 106.8,143.8 189.9,177.2 325.9,219.0 376.0,164.8 509.0,233.2 776.0,317.0"/>
-<polyline class="s3" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,172.9 106.8,143.8 189.9,177.2 325.9,218.3 376.0,164.8 509.0,233.2 776.0,317.0"/>
-<polyline class="s4" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,170.0 106.9,170.0 189.9,170.0 325.9,170.0 376.0,170.0 509.0,170.0 776.0,170.0"/>
+<text class="t" x="206.4" y="388" text-anchor="middle">05.12. 18:20</text>
+<text class="t" x="348.8" y="388" text-anchor="middle">05.12. 23:28</text>
+<text class="t" x="491.2" y="388" text-anchor="middle">06.12. 04:36</text>
+<text class="t" x="633.6" y="388" text-anchor="middle">06.12. 09:45</text>
+<text class="t" x="776.0" y="388" text-anchor="end">06.12. 14:53</text>
+<polyline class="b" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,170.0 106.6,199.2 189.3,164.8 324.6,124.1 374.4,178.2 506.8,109.3 772.5,25.9 776.0,23.2"/>
+<polyline class="s0" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,170.0 106.6,170.0 189.3,170.0 324.6,170.0 374.4,170.0 506.8,170.0 772.5,170.0 776.0,170.0"/>
+<polyline class="s1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,170.0 106.6,170.0 189.3,170.0 324.6,170.0 374.4,170.0 506.8,170.0 772.5,170.0 776.0,170.0"/>
+<polyline class="s2" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,172.9 106.6,143.8 189.3,177.2 324.6,219.0 374.4,164.8 506.8,233.2 772.5,317.0 776.0,320.0"/>
+<polyline class="s3" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,172.9 106.6,143.8 189.3,177.2 324.6,218.3 374.4,164.8 506.8,233.2 772.5,317.0 776.0,320.0"/>
+<polyline class="s4" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,170.0 106.6,170.0 189.3,170.0 324.7,170.0 374.4,170.0 506.8,170.0 772.5,170.0 776.0,170.0"/>
 <circle class="f0 ring" cx="776.0" cy="170.0" r="4" stroke-width="2"/>
 <circle class="f1 ring" cx="776.0" cy="170.0" r="4" stroke-width="2"/>
-<circle class="f2 ring" cx="776.0" cy="317.0" r="4" stroke-width="2"/>
-<circle class="f3 ring" cx="776.0" cy="317.0" r="4" stroke-width="2"/>
+<circle class="f2 ring" cx="776.0" cy="320.0" r="4" stroke-width="2"/>
+<circle class="f3 ring" cx="776.0" cy="320.0" r="4" stroke-width="2"/>
 <circle class="f4 ring" cx="776.0" cy="170.0" r="4" stroke-width="2"/>
 </svg>
