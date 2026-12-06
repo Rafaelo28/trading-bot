@@ -157,7 +157,13 @@ def _positions(summary: dict) -> str:
     return "; ".join(parts) or "Bargeld"
 
 
-def _group_section(cfgs: list[dict], out_dir: Path, chart_name: str, trades: list) -> list[str]:
+def _gain(amount: float, ratio: float) -> str:
+    """z. B. '+123,45 € (+1,2 %)' – genauer Gewinn oder Verlust."""
+    return f"{'+' if amount >= 0.005 else ''}{money(amount)} ({pct(ratio)})"
+
+
+def _group_section(cfgs: list[dict], out_dir: Path, chart_name: str, trades: list,
+                   totals: dict) -> list[str]:
     """Tabelle + Diagramm für eine Gruppe von Bots."""
     rows, series = [], []
     bench = None
@@ -172,10 +178,15 @@ def _group_section(cfgs: list[dict], out_dir: Path, chart_name: str, trades: lis
         series.append((name, _thin(eq["equity"])))
         if bench is None and bot.symbols[0] == "BTCEUR" and len(eq):
             bench = ("Bitcoin halten", _thin(eq["hold"]))
+        start = bot.state["start_cash"]
         rows.append([f"**{name}**", cfg.get("beschreibung", bot.strategy.title),
-                     money(s["equity"]), pct(s["return"]),
-                     pct(s["hold_return"]), _positions(s),
+                     money(s["equity"]), _gain(s["equity"] - start, s["return"]),
+                     _gain(s["hold_equity"] - start, s["hold_return"]), _positions(s),
                      str(len(bot.broker.trades))])
+        totals["start"] += start
+        totals["equity"] += s["equity"]
+        totals["fees"] += s["fees"]
+        totals["since"] = min(totals["since"] or bot.state["created"], bot.state["created"])
         for t in bot.broker.trades:
             trades.append((t.time, name, t))
     if not rows:
@@ -187,7 +198,7 @@ def _group_section(cfgs: list[dict], out_dir: Path, chart_name: str, trades: lis
         md += [f"![Depotwert der Bots über die Zeit]({chart_name})", ""]
     else:
         md += ["_Der Verlauf erscheint, sobald ein paar Stunden Daten gesammelt sind._", ""]
-    md += ["| Bot | Strategie | Depot | seit Start | Bitcoin gehalten | Position | Trades |",
+    md += ["| Bot | Strategie | Depot | Gewinn / Verlust | Bitcoin gehalten | Position | Trades |",
            "|---|---|---:|---:|---:|---|---:|"]
     md += ["| " + " | ".join(r) + " |" for r in rows]
     return md + [""]
@@ -204,16 +215,26 @@ def write_fleet_report(bot_cfgs: list[dict]) -> Path:
 
     now = datetime.now(timezone.utc)
     md = ["# 🤖 Spielgeld-Bots – Live-Stand", "",
-          f"Stand: **{local(now)} Uhr** · wird stündlich automatisch aktualisiert · "
+          f"Stand: **{local(now)} Uhr** · wird etwa stündlich automatisch aktualisiert · "
           "alles nur **Spielgeld** (Start je 10.000 €)", ""]
     trades: list = []
+    totals = {"start": 0.0, "equity": 0.0, "fees": 0.0, "since": None}
+    sections = []
     for k, (title, cfgs) in enumerate(groups.items()):
         chart_name = "chart.svg" if k == 0 else f"chart-{k + 1}.svg"
-        section = _group_section(cfgs, out_dir, chart_name, trades)
+        section = _group_section(cfgs, out_dir, chart_name, trades, totals)
         if section and title:
-            md += [f"## {title}", ""]
-        md += section
-    md += ["**seit Start:** Gewinn/Verlust des Bots seit er läuft. "
+            sections += [f"## {title}", ""]
+        sections += section
+    if totals["start"]:
+        gain = totals["equity"] - totals["start"]
+        since = local(pd.Timestamp(totals["since"]).to_pydatetime())
+        md += [f"**Alle Bots zusammen seit {since} Uhr: {_gain(gain, gain / totals['start'])}** "
+               f"· Startgeld {money(totals['start'])}, jetzt {money(totals['equity'])}, "
+               f"davon schon {money(totals['fees'])} Gebühren bezahlt", ""]
+    md += sections
+    md += ["**Gewinn / Verlust:** genau so viel hat der Bot seit seinem Start verdient oder verloren, "
+           "nach allen Gebühren. Keine Hochrechnung, nur echte Live-Kurse. "
            "**Bitcoin gehalten:** was dieselben 10.000 € gebracht hätten, wenn man zum selben "
            "Zeitpunkt einfach Bitcoin gekauft und liegen gelassen hätte. "
            "Ein Bot ist nur gut, wenn er das schlägt.", ""]

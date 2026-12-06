@@ -8,7 +8,7 @@
       "symbole": ["BTCEUR"],
       "intervall": "4h",
       "param": {"fast": 20, "slow": 50},
-      "gruppe": "Start-Bots (seit 05.12.2026)"
+      "gruppe": "Erste Bots"
     },
     {
       "name": "vorsichtig-btc",
@@ -16,7 +16,7 @@
       "strategie": "trend_dip",
       "symbole": ["BTCEUR"],
       "intervall": "4h",
-      "gruppe": "Start-Bots (seit 05.12.2026)"
+      "gruppe": "Erste Bots"
     },
     {
       "name": "trend-ls-btc",
@@ -26,7 +26,7 @@
       "intervall": "1d",
       "param": {"fast": 5, "slow": 50},
       "stop_loss": 15,
-      "gruppe": "Start-Bots (seit 05.12.2026)"
+      "gruppe": "Erste Bots"
     },
     {
       "name": "ausbruch-ls-btc",
@@ -36,7 +36,7 @@
       "intervall": "1d",
       "param": {"entry": 55, "exit": 10},
       "stop_loss": 15,
-      "gruppe": "Start-Bots (seit 05.12.2026)"
+      "gruppe": "Erste Bots"
     },
     {
       "name": "rotation",
@@ -45,11 +45,11 @@
       "symbole": ["BTCEUR", "ETHEUR", "SOLEUR", "XRPEUR", "BNBEUR"],
       "intervall": "1d",
       "param": {"lookback": 30, "top": 2, "rebalance": 1},
-      "gruppe": "Start-Bots (seit 05.12.2026)"
+      "gruppe": "Erste Bots"
     },
     {
       "name": "trend-mix-btc",
-      "gruppe": "Verbesserte Bots (seit 06.12.2026)",
+      "gruppe": "Verbesserte Bots",
       "beschreibung": "Trend-Abstimmung, nur long (Tag)",
       "strategie": "trend_mix",
       "symbole": ["BTCEUR"],
@@ -58,7 +58,7 @@
     },
     {
       "name": "trend-mix-ls-btc",
-      "gruppe": "Verbesserte Bots (seit 06.12.2026)",
+      "gruppe": "Verbesserte Bots",
       "beschreibung": "Trend-Abstimmung, halb short (Tag)",
       "strategie": "trend_mix",
       "symbole": ["BTCEUR"],
@@ -67,7 +67,7 @@
     },
     {
       "name": "trend-korb",
-      "gruppe": "Verbesserte Bots (seit 06.12.2026)",
+      "gruppe": "Verbesserte Bots",
       "beschreibung": "Trend-Abstimmung, 5 Coins, nur long (Tag)",
       "strategie": "trend_korb",
       "symbole": ["BTCEUR", "ETHEUR", "SOLEUR", "XRPEUR", "BNBEUR"],
@@ -76,7 +76,7 @@
     },
     {
       "name": "trend-korb-ls",
-      "gruppe": "Verbesserte Bots (seit 06.12.2026)",
+      "gruppe": "Verbesserte Bots",
       "beschreibung": "Trend-Abstimmung, 5 Coins, halb short (Tag)",
       "strategie": "trend_korb",
       "symbole": ["BTCEUR", "ETHEUR", "SOLEUR", "XRPEUR", "BNBEUR"],
