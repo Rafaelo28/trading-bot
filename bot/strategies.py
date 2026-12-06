@@ -14,7 +14,7 @@ from itertools import product
 import numpy as np
 import pandas as pd
 
-from .indicators import highest, lowest, rsi, sma
+from .indicators import highest, lowest, rsi, sma, volatility
 
 
 class Strategy:
@@ -266,9 +266,54 @@ class Rotation(Strategy):
         return w
 
 
+class TrendMix(Strategy):
+    key = "trend_mix"
+    title = "Trend-Abstimmung mit Risiko-Steuerung"
+    idea = ("Vier Trend-Messer stimmen ab: Liegt der Kurs über seinem Durchschnitt der "
+            "letzten 20, 50, 100 und 200 Kerzen? Jede Ja-Stimme = ein Viertel investiert. "
+            "Statt auf EINE Einstellung zu wetten, entscheidet die Mehrheit – das ist viel "
+            "robuster. Dazu Risiko-Steuerung: Schwankt der Kurs gerade wild (mehr als `vol` "
+            "pro Jahr), wird die Position kleiner. Mit `short` > 0 wird bei Nein-Stimmen mit "
+            "diesem Anteil auf fallende Kurse gesetzt (0.5 = halbe Größe).")
+    defaults = {"short": 0.0, "vol": 0.5}
+    grid = {"short": [0.0, 0.25, 0.5, 1.0], "vol": [0.0, 0.3, 0.5, 0.8]}
+    LENGTHS = (20, 50, 100, 200)
+    VOL_WINDOW = 30
+
+    def valid(self):
+        return 0 <= self.params["short"] <= 1 and self.params["vol"] >= 0
+
+    def warmup(self):
+        return max(self.LENGTHS) + 1
+
+    def target(self, df):
+        close = df["close"]
+        votes = pd.concat([np.sign(close - sma(close, n)) for n in self.LENGTHS], axis=1)
+        score = votes.mean(axis=1, skipna=False)          # -1 .. 1
+        score = score.where(score > 0, score * self.params["short"])
+        if self.params["vol"]:
+            scale = (self.params["vol"] / volatility(close, self.VOL_WINDOW)).clip(upper=1.0)
+            score = score * scale
+        return score.fillna(0.0)
+
+
+class TrendKorb(TrendMix):
+    key = "trend_korb"
+    title = "Trend-Abstimmung im Coin-Korb"
+    idea = ("Die Trend-Abstimmung (trend_mix) für mehrere Coins gleichzeitig: Jeder Coin "
+            "bekommt ein festes Stück vom Geld (bei 5 Coins je ein Fünftel) und wird für "
+            "sich nach Trend und Schwankung gesteuert. Weil die Coins nicht immer "
+            "gleichzeitig fallen, schwankt das Depot weniger als bei einem einzelnen Coin.")
+    multi = True
+
+    def weights(self, dfs):
+        w = pd.DataFrame({s: self.target(df) for s, df in dfs.items()})
+        return w / len(dfs)
+
+
 STRATEGIES: dict[str, type[Strategy]] = {
     cls.key: cls for cls in (BuyAndHold, SmaCross, RsiDip, Breakout, TrendDip,
-                             SmaLongShort, BreakoutLongShort, Rotation)
+                             SmaLongShort, BreakoutLongShort, Rotation, TrendMix, TrendKorb)
 }
 
 

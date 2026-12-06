@@ -3,6 +3,7 @@ eine Kennzahl machen. Alle Funktionen schauen nur in die Vergangenheit
 (kein Blick in die Zukunft), sonst wäre jeder Backtest geschummelt."""
 from __future__ import annotations
 
+import numpy as np
 import pandas as pd
 
 
@@ -56,3 +57,13 @@ def atr(df: pd.DataFrame, n: int = 14) -> pd.Series:
         (df["low"] - prev_close).abs(),
     ], axis=1).max(axis=1)
     return tr.ewm(alpha=1 / n, adjust=False, min_periods=n).mean()
+
+
+def volatility(close: pd.Series, n: int = 30) -> pd.Series:
+    """Schwankung pro Jahr (annualisierte Volatilität) aus den letzten n Kerzen.
+    0.5 heißt: Der Kurs schwankt typischerweise um ±50 % im Jahr.
+    Bitcoin liegt meist zwischen 0.4 und 0.8, Aktien-Indizes um 0.15."""
+    step_seconds = float(np.median(np.diff(close.index.asi8))) / 1e9 if len(close) > 1 else 86400.0
+    per_year = 365 * 86400 / step_seconds
+    returns = np.log(close).diff()
+    return returns.rolling(n, min_periods=n).std() * np.sqrt(per_year)

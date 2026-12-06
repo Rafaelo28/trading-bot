@@ -145,13 +145,23 @@ def equity_chart_svg(series: list[tuple[str, pd.Series]], bench: tuple[str, pd.S
     return "\n".join(out)
 
 
-def write_fleet_report(bot_cfgs: list[dict]) -> Path:
-    """STATUS.md + chart.svg für alle Bots schreiben."""
-    out_dir = runs_dir()
-    out_dir.mkdir(parents=True, exist_ok=True)
-    rows, series, trades = [], [], []
+def _positions(summary: dict) -> str:
+    """z. B. 'BTC short 35 %' oder 'ETH, SOL long 30 %' (Anteil am Depot)."""
+    eq = summary["equity"]
+    parts = []
+    for side, sign in (("long", 1), ("short", -1)):
+        pos = {s: p for s, p in summary["positions"].items() if (p["qty"] > 0) == (sign > 0)}
+        if pos and eq > 0:
+            share = sum(abs(p["value"]) for p in pos.values()) / eq
+            parts.append(f"{', '.join(base(s) for s in pos)} {side} {de(share * 100, 0)} %")
+    return "; ".join(parts) or "Bargeld"
+
+
+def _group_section(cfgs: list[dict], out_dir: Path, chart_name: str, trades: list) -> list[str]:
+    """Tabelle + Diagramm für eine Gruppe von Bots."""
+    rows, series = [], []
     bench = None
-    for cfg in bot_cfgs:
+    for cfg in cfgs:
         name = cfg["name"]
         if not LiveBot.exists(name):
             continue
@@ -162,30 +172,48 @@ def write_fleet_report(bot_cfgs: list[dict]) -> Path:
         series.append((name, _thin(eq["equity"])))
         if bench is None and bot.symbols[0] == "BTCEUR" and len(eq):
             bench = ("Bitcoin halten", _thin(eq["hold"]))
-        pos = []
-        for sym, p in s["positions"].items():
-            side = "long" if p["qty"] > 0 else "short"
-            pos.append(f"{base(sym)} {side}")
         rows.append([f"**{name}**", cfg.get("beschreibung", bot.strategy.title),
                      money(s["equity"]), pct(s["return"]),
-                     pct(s["hold_return"]), ", ".join(pos) or "Bargeld",
+                     pct(s["hold_return"]), _positions(s),
                      str(len(bot.broker.trades))])
         for t in bot.broker.trades:
             trades.append((t.time, name, t))
-
+    if not rows:
+        return []
     svg = equity_chart_svg(series, bench)
+    md = []
     if svg:
-        (out_dir / "chart.svg").write_text(svg)
+        (out_dir / chart_name).write_text(svg)
+        md += [f"![Depotwert der Bots über die Zeit]({chart_name})", ""]
+    else:
+        md += ["_Der Verlauf erscheint, sobald ein paar Stunden Daten gesammelt sind._", ""]
+    md += ["| Bot | Strategie | Depot | seit Start | Bitcoin gehalten | Position | Trades |",
+           "|---|---|---:|---:|---:|---|---:|"]
+    md += ["| " + " | ".join(r) + " |" for r in rows]
+    return md + [""]
+
+
+def write_fleet_report(bot_cfgs: list[dict]) -> Path:
+    """STATUS.md + Diagramme für alle Bots schreiben. Bots mit demselben Feld
+    "gruppe" in bots.json bekommen eine gemeinsame Tabelle und ein Diagramm."""
+    out_dir = runs_dir()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    groups: dict[str, list[dict]] = {}
+    for cfg in bot_cfgs:
+        groups.setdefault(cfg.get("gruppe", ""), []).append(cfg)
+
     now = datetime.now(timezone.utc)
     md = ["# 🤖 Spielgeld-Bots – Live-Stand", "",
           f"Stand: **{local(now)} Uhr** · wird stündlich automatisch aktualisiert · "
           "alles nur **Spielgeld** (Start je 10.000 €)", ""]
-    md += ["![Depotwert der Bots über die Zeit](chart.svg)", ""] if svg else \
-          ["_Der Verlauf erscheint, sobald ein paar Stunden Daten gesammelt sind._", ""]
-    md += ["| Bot | Strategie | Depot | seit Start | Bitcoin gehalten | Position | Trades |",
-           "|---|---|---:|---:|---:|---|---:|"]
-    md += ["| " + " | ".join(r) + " |" for r in rows]
-    md += ["", "**seit Start:** Gewinn/Verlust des Bots seit er läuft. "
+    trades: list = []
+    for k, (title, cfgs) in enumerate(groups.items()):
+        chart_name = "chart.svg" if k == 0 else f"chart-{k + 1}.svg"
+        section = _group_section(cfgs, out_dir, chart_name, trades)
+        if section and title:
+            md += [f"## {title}", ""]
+        md += section
+    md += ["**seit Start:** Gewinn/Verlust des Bots seit er läuft. "
            "**Bitcoin gehalten:** was dieselben 10.000 € gebracht hätten, wenn man zum selben "
            "Zeitpunkt einfach Bitcoin gekauft und liegen gelassen hätte. "
            "Ein Bot ist nur gut, wenn er das schlägt.", ""]

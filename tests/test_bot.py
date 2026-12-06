@@ -169,3 +169,41 @@ def test_benchmark_ignores_stop_loss():
     df = candles([100] * 10 + [70, 60, 150])
     (hold,) = compare({"A": df}, [], cash=1000, fee=0.0, slippage=0.0, stop_loss=0.1)
     assert hold.metrics["final"] == pytest.approx(1500)
+
+
+# ---------- Trend-Abstimmung (trend_mix / trend_korb) ----------
+def test_trend_mix_votes_and_short_share():
+    up = candles(100 * np.exp(np.linspace(0, 1, 400)), freq="1D")
+    down = candles(100 * np.exp(np.linspace(0, -1, 400)), freq="1D")
+    assert make_strategy("trend_mix", {"vol": 0}).target(up).iloc[-1] == 1.0
+    assert make_strategy("trend_mix", {"vol": 0}).target(down).iloc[-1] == 0.0
+    assert make_strategy("trend_mix", {"vol": 0, "short": 0.5}).target(down).iloc[-1] == -0.5
+
+
+def test_trend_mix_shrinks_position_when_volatile():
+    rng = np.random.default_rng(3)
+    wild = candles(100 * np.exp(np.cumsum(0.004 + rng.normal(0, 0.06, 500))), freq="1D")
+    w = make_strategy("trend_mix", {"vol": 0.5}).target(wild)
+    w_raw = make_strategy("trend_mix", {"vol": 0}).target(wild)
+    assert (w.abs() <= w_raw.abs() + 1e-12).all()
+    assert (w[w_raw > 0] < w_raw[w_raw > 0]).all()  # ~115 % Schwankung/Jahr -> kleiner
+
+
+def test_trend_korb_splits_money():
+    dfs = {s: random_walk(seed=i, freq="1D") for i, s in enumerate("ABCDE")}
+    w = make_strategy("trend_korb", {"short": 0.5}).weights(dfs)
+    assert (w.abs() <= 0.2 + 1e-12).all().all()
+    assert (w.abs().sum(axis=1) <= 1 + 1e-12).all()
+
+
+@pytest.mark.parametrize("key", ["trend_mix", "trend_korb", "sma_ls", "breakout_ls", "rotation"])
+def test_live_window_gives_same_signal(key):
+    """Der Live-Bot sieht nur die letzten Kerzen – das Signal muss trotzdem
+    dasselbe sein wie im Backtest mit der ganzen Geschichte."""
+    strat = make_strategy(key)
+    _, multi = _all_strategy_inputs()
+    dfs = multi if strat.multi else {"A": multi["A"]}
+    count = max(300, strat.warmup() * 2)
+    full = strat.weights(dfs).iloc[-1]
+    tail = strat.weights({s: df.iloc[-count:] for s, df in dfs.items()}).iloc[-1]
+    pd.testing.assert_series_equal(full, tail, check_names=False)
