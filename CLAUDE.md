@@ -37,6 +37,9 @@
   Stunden) – GitHub lässt Zeitplan-Läufe unter Last ausfallen. Workflow-Datei möglichst nur
   vom Nutzer ändern lassen. Plan B bei Bedarf: externer Zeitgeber (z. B. cron-job.org) startet
   stündlich per API mit fein eingeschränktem Token; Alternative: cron alle 30 Minuten.
+  06.12.: seit 05.12. abends nur 3 Zeitplan-Läufe bei ~18 Terminen. Abmachung mit Nutzer:
+  erst cron "12,42 * * * *" (Nutzer ändert Datei selbst), Check am 07.12. früh; wenn nicht
+  deutlich besser, am 07.12. Plan B (cron-job.org) gemeinsam einrichten.
 - Ergebnisseite (Claude-Dashboard, Data-Typ): https://claude.ai/artifact/FJBbE5CQmcP8ftLGud8mYZ
   Nur Live-Ergebnisse. Aktualisieren: `git fetch` + merge, dann
   `python scripts/dashboard_daten.py <ordner>` (liest live/, kein Internet) und
