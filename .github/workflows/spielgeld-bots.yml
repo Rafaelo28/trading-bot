@@ -1,11 +1,14 @@
-# Lässt alle Spielgeld-Bots aus bots.json jede Stunde einen Schritt machen
-# und speichert den Stand im Ordner live/ (STATUS.md zeigt die Übersicht).
+# Lässt alle Spielgeld-Bots aus bots.json einen Schritt machen und speichert
+# den Stand im Ordner live/ (STATUS.md zeigt die Übersicht).
+# Hauptsächlich gestartet von cron-job.org (jede halbe Stunde, :05 und :35 Uhr)
+# über "workflow_dispatch". GitHubs eigener Zeitplan ist nur noch Reserve, weil
+# GitHub viele Zeitplan-Termine ausfallen lässt.
 name: Spielgeld-Bots
 
 on:
   schedule:
-    - cron: "12,42 * * * *"   # jede Stunde um :12 und :42 (UTC); GitHub startet oft ein paar Minuten später
-  workflow_dispatch:        # zusätzlich per Knopf "Run workflow" startbar
+    - cron: "50 */3 * * *"    # Reserve: alle 3 Stunden um :50 (UTC)
+  workflow_dispatch:        # cron-job.org und der Knopf "Run workflow"
 
 permissions:
   contents: write

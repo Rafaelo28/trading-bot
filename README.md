@@ -225,22 +225,32 @@ BOT_RUNS_DIR=live python -m bot flotte
 
 Hilfe zu jedem Befehl: `python -m bot backtest --hilfe`
 
-## 7. Rund um die Uhr: der GitHub-Zeitplan
+## 7. Rund um die Uhr: Zeitgeber und GitHub Actions
 
-Die Datei `.github/workflows/spielgeld-bots.yml` startet **jede Stunde** (um ca. :24 Uhr UTC,
-GitHub lässt aber manchmal einen Lauf ausfallen)
-`python -m bot flotte`. Alle Bots aus **`bots.json`** machen dann einen Schritt, und der
-Stand wird im Ordner **`live/`** gespeichert:
+Die Datei `.github/workflows/spielgeld-bots.yml` führt `python -m bot flotte` aus. Alle Bots
+aus **`bots.json`** machen dann einen Schritt, und der Stand wird im Ordner **`live/`** gespeichert:
 
 - `live/STATUS.md`: Übersicht mit Grafik und letzten Trades; Bots mit demselben
   Feld `"gruppe"` in `bots.json` bekommen eine gemeinsame Tabelle und Grafik
 - `live/<bot>/state.json`, `trades.csv`, `equity.csv`: alle Details
 
+**Wer startet die Läufe?**
+- **cron-job.org** (kostenlos) startet den Workflow **jede halbe Stunde** (:05 und :35 Uhr,
+  deutsche Zeit) über die GitHub-Schnittstelle („workflow_dispatch“). Dafür gibt es einen
+  GitHub-Schlüssel („Spielgeld-Bots Zeitgeber“), der nur dieses Projekt starten darf
+  (Recht: Actions, Read and write). Er steht nur bei cron-job.org.
+- **GitHubs eigener Zeitplan** ist nur noch Reserve (alle 3 Stunden), weil GitHub viele
+  Zeitplan-Termine einfach ausfallen lässt (Dezember 2026: oft nur 2 von 30).
+
 **Selbst starten:** Auf GitHub unter *Actions → Spielgeld-Bots → Run workflow*.
 **Bots ändern:** `bots.json` bearbeiten. Ein neuer Name startet einen neuen Bot mit 10.000 €.
 Wer einen Bot neu starten will, löscht seinen Ordner in `live/`.
-**Kosten:** Ein Lauf dauert unter einer Minute, also etwa 750 der 3.000 Freiminuten
-pro Monat (GitHub Pro, privates Repo).
+**Kosten:** Ein Lauf dauert unter einer Minute. Jede halbe Stunde plus Reserve sind das
+höchstens etwa 1.700 der 3.000 Freiminuten pro Monat (GitHub Pro, privates Repo). Ist das
+Kontingent aufgebraucht, laufen die Bots bis Monatsende nicht – Kosten entstehen nicht.
+**Wenn nichts mehr läuft:** Bei cron-job.org im Job-Verlauf nachsehen. 401 = Schlüssel
+abgelaufen oder falsch → auf GitHub neuen Schlüssel anlegen und bei cron-job.org im
+Header `Authorization` (`Bearer github_pat_...`) austauschen.
 
 ## 8. Tests
 

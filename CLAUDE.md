@@ -31,19 +31,16 @@
   Aus der Cloud-Sitzung gehen `gh api repos/Rafaelo28/trading-bot/actions/runs` (Läufe lesen,
   auch `/jobs`) und `-X POST .../actions/workflows/<id>/dispatches -f ref=<branch>` (Lauf starten);
   einzelne Pfade wie `actions/permissions` sind gesperrt. Erster Handlauf 05.12.2026: Erfolg.
-- Zeitplan: Nach Einrichtung (05.12. 12:12 UTC) lief der cron zunächst gar nicht; erst nachdem
-  der Nutzer die Datei selbst gespeichert hatte (17:22 UTC, cron jetzt :24), kam der erste
-  Zeitplan-Lauf um 23:23 UTC. Danach unregelmäßig (z. B. 04:10 UTC, Lücken von mehreren
-  Stunden) – GitHub lässt Zeitplan-Läufe unter Last ausfallen. Workflow-Datei möglichst nur
-  vom Nutzer ändern lassen. Plan B bei Bedarf: externer Zeitgeber (z. B. cron-job.org) startet
-  stündlich per API mit fein eingeschränktem Token; Alternative: cron alle 30 Minuten.
-  06.12.: seit 05.12. abends nur 3 Zeitplan-Läufe bei ~18 Terminen. Abmachung mit Nutzer:
-  erst cron "12,42 * * * *" (Nutzer ändert Datei selbst), Check am 07.12. früh; wenn nicht
-  deutlich besser, am 07.12. Plan B (cron-job.org) gemeinsam einrichten.
-  Ergebnis 07.12. 08:35 UTC: seit Änderung (06.12. 17:46 UTC) nur 2 Zeitplan-Läufe bei ~29
-  Terminen -> Plan B vorgeschlagen (Anleitung an Nutzer: fein eingeschränkter Token nur für
-  trading-bot mit Actions: Read and write; cron-job.org POST auf
-  /repos/Rafaelo28/trading-bot/actions/workflows/spielgeld-bots.yml/dispatches, Body {"ref": Branch}).
+- Zeitplan (seit 07.12.2026): **cron-job.org** (Konto des Nutzers) startet den Workflow per
+  POST auf `/repos/Rafaelo28/trading-bot/actions/workflows/spielgeld-bots.yml/dispatches`,
+  Body `{"ref":"ccr-cfe00684-ah14e5"}`, Crontab `5,35 * * * *` (Europe/Berlin). Header:
+  Authorization Bearer (fein eingeschränkter Token „Spielgeld-Bots Zeitgeber“, nur trading-bot,
+  Actions: Read and write – liegt nur bei cron-job.org, nie im Chat/Repo), Accept
+  application/vnd.github+json, X-GitHub-Api-Version 2022-11-28, Content-Type application/json.
+  Erster Testlauf 07.12. 12:39 UTC: 204 + Lauf erfolgreich.
+  GitHub-cron nur Reserve `50 */3 * * *` – GitHub ließ die meisten Termine ausfallen
+  (05./06.12.: ~2 von 30). Wird der Branch umbenannt (z. B. main), muss der Body bei
+  cron-job.org angepasst werden.
 - Ergebnisseite (Claude-Dashboard, Data-Typ): https://claude.ai/artifact/FJBbE5CQmcP8ftLGud8mYZ
   Nur Live-Ergebnisse. Aktualisieren: `git fetch` + merge, dann
   `python scripts/dashboard_daten.py <ordner>` (liest live/, kein Internet) und
