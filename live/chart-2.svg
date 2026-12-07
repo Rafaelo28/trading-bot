@@ -20,18 +20,18 @@
 <line class="grid" x1="64" y1="52.0" x2="776" y2="52.0" stroke-width="1"/>
 <text class="t" x="56" y="56.0" text-anchor="end" style="font-variant-numeric:tabular-nums">10.400 €</text>
 <text class="t" x="64.0" y="388" text-anchor="start">06.12. 15:15</text>
-<text class="t" x="206.4" y="388" text-anchor="middle">06.12. 20:31</text>
-<text class="t" x="348.8" y="388" text-anchor="middle">07.12. 01:47</text>
-<text class="t" x="491.2" y="388" text-anchor="middle">07.12. 07:03</text>
-<text class="t" x="633.6" y="388" text-anchor="middle">07.12. 12:19</text>
-<text class="t" x="776.0" y="388" text-anchor="end">07.12. 17:35</text>
-<polyline class="b" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,261.3 156.7,199.6 331.1,227.5 541.6,68.7 624.0,120.6 669.8,172.8 681.4,198.7 694.9,216.1 708.4,220.9 721.9,234.6 735.5,179.5 749.0,117.5 762.5,86.3 776.0,146.0"/>
-<polyline class="s0" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,261.3 156.7,261.3 331.1,261.3 541.6,261.3 624.0,261.3 669.8,261.3 681.4,261.3 694.9,261.3 708.4,261.3 721.9,261.3 735.5,261.3 749.0,261.3 762.5,261.3 776.0,261.3"/>
-<polyline class="s1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,264.1 156.7,285.9 331.1,276.1 541.6,332.1 624.0,313.9 669.8,295.5 681.4,286.4 694.9,280.3 708.4,278.6 721.9,273.8 735.5,293.2 749.0,315.0 762.5,326.0 776.0,305.0"/>
-<polyline class="s2" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,261.3 156.7,261.3 331.1,261.3 541.6,261.3 624.0,261.3 669.8,261.3 681.4,261.3 694.9,261.3 708.4,261.3 721.9,261.3 735.5,261.3 749.0,261.3 762.5,261.3 776.0,261.3"/>
-<polyline class="s3" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,263.9 156.7,287.5 331.1,270.0 541.6,309.9 624.0,303.7 669.8,287.7 681.4,279.5 694.9,273.7 708.4,271.8 721.9,262.2 735.5,281.9 749.0,292.1 762.5,296.2 776.0,273.3"/>
+<text class="t" x="206.4" y="388" text-anchor="middle">06.12. 20:37</text>
+<text class="t" x="348.8" y="388" text-anchor="middle">07.12. 01:59</text>
+<text class="t" x="491.2" y="388" text-anchor="middle">07.12. 07:21</text>
+<text class="t" x="633.6" y="388" text-anchor="middle">07.12. 12:43</text>
+<text class="t" x="776.0" y="388" text-anchor="end">07.12. 18:05</text>
+<polyline class="b" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,261.3 154.9,199.6 326.1,227.5 532.7,68.7 613.6,120.6 658.5,172.8 669.9,198.7 683.1,216.1 696.4,220.9 709.7,234.6 722.9,179.5 736.2,117.5 749.5,86.3 762.7,146.0 776.0,162.2"/>
+<polyline class="s0" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,261.3 154.9,261.3 326.1,261.3 532.7,261.3 613.6,261.3 658.5,261.3 669.9,261.3 683.1,261.3 696.4,261.3 709.7,261.3 722.9,261.3 736.2,261.3 749.5,261.3 762.7,261.3 776.0,261.3"/>
+<polyline class="s1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,264.1 154.9,285.9 326.1,276.1 532.7,332.1 613.6,313.9 658.5,295.5 669.9,286.4 683.1,280.3 696.4,278.6 709.7,273.8 722.9,293.2 736.2,315.0 749.5,326.0 762.7,305.0 776.0,299.3"/>
+<polyline class="s2" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,261.3 154.9,261.3 326.1,261.3 532.7,261.3 613.6,261.3 658.5,261.3 669.9,261.3 683.1,261.3 696.4,261.3 709.7,261.3 723.0,261.3 736.2,261.3 749.5,261.3 762.7,261.3 776.0,261.3"/>
+<polyline class="s3" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,263.9 155.0,287.5 326.1,270.0 532.7,309.9 613.6,303.7 658.5,287.7 669.9,279.5 683.1,273.7 696.4,271.8 709.7,262.2 723.0,281.9 736.2,292.1 749.5,296.2 762.7,273.3 776.0,264.8"/>
 <circle class="f0 ring" cx="776.0" cy="261.3" r="4" stroke-width="2"/>
-<circle class="f1 ring" cx="776.0" cy="305.0" r="4" stroke-width="2"/>
+<circle class="f1 ring" cx="776.0" cy="299.3" r="4" stroke-width="2"/>
 <circle class="f2 ring" cx="776.0" cy="261.3" r="4" stroke-width="2"/>
-<circle class="f3 ring" cx="776.0" cy="273.3" r="4" stroke-width="2"/>
+<circle class="f3 ring" cx="776.0" cy="264.8" r="4" stroke-width="2"/>
 </svg>
