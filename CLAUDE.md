@@ -40,6 +40,10 @@
   06.12.: seit 05.12. abends nur 3 Zeitplan-Läufe bei ~18 Terminen. Abmachung mit Nutzer:
   erst cron "12,42 * * * *" (Nutzer ändert Datei selbst), Check am 07.12. früh; wenn nicht
   deutlich besser, am 07.12. Plan B (cron-job.org) gemeinsam einrichten.
+  Ergebnis 07.12. 08:35 UTC: seit Änderung (06.12. 17:46 UTC) nur 2 Zeitplan-Läufe bei ~29
+  Terminen -> Plan B vorgeschlagen (Anleitung an Nutzer: fein eingeschränkter Token nur für
+  trading-bot mit Actions: Read and write; cron-job.org POST auf
+  /repos/Rafaelo28/trading-bot/actions/workflows/spielgeld-bots.yml/dispatches, Body {"ref": Branch}).
 - Ergebnisseite (Claude-Dashboard, Data-Typ): https://claude.ai/artifact/FJBbE5CQmcP8ftLGud8mYZ
   Nur Live-Ergebnisse. Aktualisieren: `git fetch` + merge, dann
   `python scripts/dashboard_daten.py <ordner>` (liest live/, kein Internet) und
