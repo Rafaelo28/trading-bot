@@ -35,7 +35,8 @@
   POST auf `/repos/Rafaelo28/trading-bot/actions/workflows/spielgeld-bots.yml/dispatches`,
   Body `{"ref":"ccr-cfe00684-ah14e5"}`, Crontab `5,35 * * * *` (Europe/Berlin). Header:
   Authorization Bearer (fein eingeschränkter Token „Spielgeld-Bots Zeitgeber“, nur trading-bot,
-  Actions: Read and write – liegt nur bei cron-job.org, nie im Chat/Repo), Accept
+  Actions: Read and write, laut Nutzer ohne Ablaufdatum – liegt nur bei cron-job.org, nie im
+  Chat/Repo), Accept
   application/vnd.github+json, X-GitHub-Api-Version 2022-11-28, Content-Type application/json.
   Erster Testlauf 07.12. 12:39 UTC: 204 + Lauf erfolgreich.
   GitHub-cron nur Reserve `50 */3 * * *` – GitHub ließ die meisten Termine ausfallen
