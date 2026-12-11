@@ -16,18 +16,36 @@
     "BTCEUR": 42672.13
   },
   "blocked": {},
-  "last_candle": "2026-12-11T04:00:00+00:00",
+  "last_candle": "2026-12-11T08:00:00+00:00",
   "last_prices": {
-    "BTCEUR": 43303.56
+    "BTCEUR": 43265.23
   },
-  "last_update": "2026-12-11T11:35:34.557463+00:00",
+  "last_update": "2026-12-11T12:05:37.960241+00:00",
   "broker": {
-    "cash": 10000.0,
+    "cash": -1.8189894035458565e-12,
     "fee_rate": 0.001,
     "slippage": 0.0005,
     "short_rate": 0.05,
-    "fees_paid": 0.0,
-    "positions": {},
-    "trades": []
+    "fees_paid": 9.990009990009993,
+    "positions": {
+      "BTCEUR": {
+        "qty": 0.23078618745975366,
+        "avg_price": 43286.862615,
+        "open_fees": 9.990009990009993
+      }
+    },
+    "trades": [
+      {
+        "time": "2026-12-11T12:05:37.960980+00:00",
+        "symbol": "BTCEUR",
+        "side": "KAUF",
+        "price": 43286.862615,
+        "qty": 0.23078618745975366,
+        "value": 9990.009990009992,
+        "fee": 9.990009990009993,
+        "pnl": null,
+        "reason": "Signal sma_cross 20/50"
+      }
+    ]
   }
 }
