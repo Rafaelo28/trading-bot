@@ -18,12 +18,12 @@
 <line class="grid" x1="64" y1="52.0" x2="776" y2="52.0" stroke-width="1"/>
 <text class="t" x="56" y="56.0" text-anchor="end" style="font-variant-numeric:tabular-nums">10.050 €</text>
 <text class="t" x="64.0" y="388" text-anchor="start">11.12. 09:50</text>
-<text class="t" x="206.4" y="388" text-anchor="middle">11.12. 10:47</text>
-<text class="t" x="348.8" y="388" text-anchor="middle">11.12. 11:44</text>
-<text class="t" x="491.2" y="388" text-anchor="middle">11.12. 12:41</text>
-<text class="t" x="633.6" y="388" text-anchor="middle">11.12. 13:38</text>
-<text class="t" x="776.0" y="388" text-anchor="end">11.12. 14:35</text>
-<polyline class="b" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,177.6 102.6,325.6 177.7,218.2 252.4,105.8 327.3,114.3 402.2,102.9 476.7,50.9 551.7,73.2 626.4,88.0 701.2,162.5 776.0,141.6"/>
-<polyline class="s0" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,189.0 102.6,232.1 177.7,199.9 252.4,163.9 327.3,167.4 402.2,163.1 476.7,148.9 551.7,159.2 626.4,164.5 701.2,176.8 776.0,173.4"/>
-<circle class="f0 ring" cx="776.0" cy="173.4" r="4" stroke-width="2"/>
+<text class="t" x="206.4" y="388" text-anchor="middle">11.12. 10:53</text>
+<text class="t" x="348.8" y="388" text-anchor="middle">11.12. 11:56</text>
+<text class="t" x="491.2" y="388" text-anchor="middle">11.12. 12:59</text>
+<text class="t" x="633.6" y="388" text-anchor="middle">11.12. 14:02</text>
+<text class="t" x="776.0" y="388" text-anchor="end">11.12. 15:05</text>
+<polyline class="b" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,177.6 98.9,325.6 166.9,218.2 234.5,105.8 302.2,114.3 370.0,102.9 437.5,50.9 505.3,73.2 572.9,88.0 640.6,162.5 708.2,141.6 776.0,222.0"/>
+<polyline class="s0" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,189.0 98.9,232.1 166.9,199.9 234.5,163.9 302.2,167.4 370.0,163.1 437.5,148.9 505.3,159.2 572.9,164.5 640.6,176.8 708.2,173.4 776.0,189.3"/>
+<circle class="f0 ring" cx="776.0" cy="189.3" r="4" stroke-width="2"/>
 </svg>
