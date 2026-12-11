@@ -18,12 +18,12 @@
 <line class="grid" x1="64" y1="52.0" x2="776" y2="52.0" stroke-width="1"/>
 <text class="t" x="56" y="56.0" text-anchor="end" style="font-variant-numeric:tabular-nums">10.050 €</text>
 <text class="t" x="64.0" y="388" text-anchor="start">11.12. 09:50</text>
-<text class="t" x="206.4" y="388" text-anchor="middle">11.12. 10:29</text>
-<text class="t" x="348.8" y="388" text-anchor="middle">11.12. 11:08</text>
-<text class="t" x="491.2" y="388" text-anchor="middle">11.12. 11:47</text>
-<text class="t" x="633.6" y="388" text-anchor="middle">11.12. 12:26</text>
-<text class="t" x="776.0" y="388" text-anchor="end">11.12. 13:05</text>
-<polyline class="b" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,177.6 120.3,325.6 230.0,218.2 339.0,105.8 448.3,114.3 557.7,102.9 666.6,50.9 776.0,73.2"/>
-<polyline class="s0" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,189.0 120.3,232.1 230.0,199.9 339.0,163.9 448.3,167.4 557.7,163.1 666.6,148.9 776.0,159.2"/>
-<circle class="f0 ring" cx="776.0" cy="159.2" r="4" stroke-width="2"/>
+<text class="t" x="206.4" y="388" text-anchor="middle">11.12. 10:35</text>
+<text class="t" x="348.8" y="388" text-anchor="middle">11.12. 11:20</text>
+<text class="t" x="491.2" y="388" text-anchor="middle">11.12. 12:05</text>
+<text class="t" x="633.6" y="388" text-anchor="middle">11.12. 12:50</text>
+<text class="t" x="776.0" y="388" text-anchor="end">11.12. 13:35</text>
+<polyline class="b" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,177.6 112.8,325.6 207.9,218.2 302.5,105.8 397.3,114.3 492.1,102.9 586.5,50.9 681.4,73.2 776.0,88.0"/>
+<polyline class="s0" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,189.0 112.8,232.1 207.9,199.9 302.5,163.9 397.3,167.4 492.1,163.1 586.5,148.9 681.4,159.2 776.0,164.5"/>
+<circle class="f0 ring" cx="776.0" cy="164.5" r="4" stroke-width="2"/>
 </svg>
