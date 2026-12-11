@@ -16,12 +16,12 @@
 <line class="grid" x1="64" y1="52.0" x2="776" y2="52.0" stroke-width="1"/>
 <text class="t" x="56" y="56.0" text-anchor="end" style="font-variant-numeric:tabular-nums">10.020 €</text>
 <text class="t" x="64.0" y="388" text-anchor="start">11.12. 09:50</text>
-<text class="t" x="206.4" y="388" text-anchor="middle">11.12. 10:05</text>
-<text class="t" x="348.8" y="388" text-anchor="middle">11.12. 10:20</text>
-<text class="t" x="491.2" y="388" text-anchor="middle">11.12. 10:35</text>
-<text class="t" x="633.6" y="388" text-anchor="middle">11.12. 10:50</text>
-<text class="t" x="776.0" y="388" text-anchor="end">11.12. 11:05</text>
-<polyline class="b" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,130.5 209.8,361.8 493.7,194.0 776.0,18.4"/>
-<polyline class="s0" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,148.2 209.8,215.7 493.7,165.4 776.0,109.1"/>
-<circle class="f0 ring" cx="776.0" cy="109.1" r="4" stroke-width="2"/>
+<text class="t" x="206.4" y="388" text-anchor="middle">11.12. 10:11</text>
+<text class="t" x="348.8" y="388" text-anchor="middle">11.12. 10:32</text>
+<text class="t" x="491.2" y="388" text-anchor="middle">11.12. 10:53</text>
+<text class="t" x="633.6" y="388" text-anchor="middle">11.12. 11:14</text>
+<text class="t" x="776.0" y="388" text-anchor="end">11.12. 11:35</text>
+<polyline class="b" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,130.5 168.3,361.8 371.5,194.0 573.5,18.4 776.0,31.6"/>
+<polyline class="s0" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,148.2 168.3,215.7 371.5,165.4 573.5,109.1 776.0,114.5"/>
+<circle class="f0 ring" cx="776.0" cy="114.5" r="4" stroke-width="2"/>
 </svg>
