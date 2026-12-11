@@ -215,3 +215,46 @@ def test_fleet_price_snapshot_is_shared(monkeypatch):
     monkeypatch.setattr(live.data, "current_price", lambda s: pytest.fail("kein Einzelabruf erwartet"))
     assert live._prices(["BTCEUR"]) == {"BTCEUR": 40000.0}
     assert live._prices(["ETHEUR", "BTCEUR"]) == {"ETHEUR": 1300.0, "BTCEUR": 40000.0}
+
+
+# ---------- Gegen-Bot ----------
+class _FakeBot:
+    def __init__(self, symbols, broker):
+        self.symbols, self.broker = symbols, broker
+
+
+def test_mirror_takes_opposite_of_fleet(monkeypatch):
+    from bot import live
+    prices = {"BTCEUR": 100.0, "ETHEUR": 10.0}
+    monkeypatch.setattr(live, "PRICE_SNAPSHOT", dict(prices))
+    short = PaperBroker(1000, fee_rate=0.0, slippage=0.0)
+    short.set_exposure("BTCEUR", -1.0, prices, "t")
+    cash = PaperBroker(1000)
+    fleet = [_FakeBot(["BTCEUR"], short), _FakeBot(["BTCEUR"], cash)]
+    t = live.mirror_targets(fleet, ["BTCEUR", "ETHEUR"])
+    assert t["BTCEUR"] == pytest.approx(0.5) and t["ETHEUR"] == 0.0
+
+
+def test_mirror_never_uses_leverage(monkeypatch):
+    from bot import live
+    prices = {"BTCEUR": 100.0, "ETHEUR": 10.0}
+    monkeypatch.setattr(live, "PRICE_SNAPSHOT", dict(prices))
+    a = PaperBroker(1000, fee_rate=0.0, slippage=0.0)
+    a.set_exposure("BTCEUR", 1.0, prices, "t")
+    b = PaperBroker(1000, fee_rate=0.0, slippage=0.0)
+    b.set_exposure("ETHEUR", -1.0, prices, "t")
+    t = live.mirror_targets([_FakeBot(["BTCEUR"], a), _FakeBot(["ETHEUR"], b)], ["BTCEUR", "ETHEUR"])
+    assert t == pytest.approx({"BTCEUR": -0.5, "ETHEUR": 0.5})
+    assert sum(abs(v) for v in t.values()) <= 1 + 1e-12
+
+
+def test_mirror_bot_steps_to_targets(monkeypatch, tmp_path):
+    from bot import live
+    monkeypatch.setenv("BOT_RUNS_DIR", str(tmp_path))
+    monkeypatch.setattr(live, "PRICE_SNAPSHOT", {"BTCEUR": 100.0, "ETHEUR": 10.0})
+    bot = live.LiveBot.create("gegen", symbols=["BTCEUR", "ETHEUR"], interval="1d", strategy="gegenteil",
+                              params={}, cash=1000, fee=0.0, slippage=0.0, stop_loss=None)
+    s = bot.step_to({"BTCEUR": 0.3}, "Test")
+    assert s["positions"]["BTCEUR"]["value"] == pytest.approx(300)
+    assert "ETHEUR" not in s["positions"]
+    assert live.LiveBot("gegen").broker.qty("BTCEUR") == pytest.approx(3)

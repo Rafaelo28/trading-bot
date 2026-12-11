@@ -22,6 +22,7 @@ class Strategy:
     title = ""
     idea = ""
     multi = False     # True = handelt mehrere Coins gleichzeitig
+    meta = False      # True = rechnet nicht mit Kursen, sondern mit den anderen Live-Bots
     defaults: dict = {}
     grid: dict = {}  # Parameter-Varianten zum Ausprobieren (optimieren)
 
@@ -311,9 +312,28 @@ class TrendKorb(TrendMix):
         return w / len(dfs)
 
 
+class Gegenteil(Strategy):
+    key = "gegenteil"
+    title = "Gegen-Bot: das Gegenteil aller anderen Bots"
+    idea = ("Schaut nach jedem Lauf, wie alle anderen Live-Bots zusammen positioniert sind, "
+            "und setzt genau andersherum. Setzen sie zusammen 28 % ihres Geldes auf fallendes "
+            "Bitcoin, setzt er 28 % seines Geldes auf steigendes Bitcoin. Halten alle Bargeld, "
+            "hält er auch Bargeld. Er gewinnt also ungefähr das, was die anderen im Schnitt "
+            "verlieren (und umgekehrt), minus seine eigenen Gebühren. Läuft nur live in der "
+            "Flotte (python -m bot flotte), nicht im Backtest.")
+    multi = True
+    meta = True
+
+    def weights(self, dfs):
+        # Im Backtest gibt es keine anderen Bots: dann einfach Bargeld.
+        idx = next(iter(dfs.values())).index
+        return pd.DataFrame(0.0, index=idx, columns=list(dfs))
+
+
 STRATEGIES: dict[str, type[Strategy]] = {
     cls.key: cls for cls in (BuyAndHold, SmaCross, RsiDip, Breakout, TrendDip,
-                             SmaLongShort, BreakoutLongShort, Rotation, TrendMix, TrendKorb)
+                             SmaLongShort, BreakoutLongShort, Rotation, TrendMix, TrendKorb,
+                             Gegenteil)
 }
 
 

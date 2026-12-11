@@ -47,7 +47,9 @@ def cmd_strategien(args):
         print(f"    {cls.idea}")
         if cls.defaults:
             print("    Standard-Parameter: " + ", ".join(f"{k}={v}" for k, v in cls.defaults.items()))
-        if cls.multi:
+        if cls.meta:
+            print("    Nur live in der Flotte (bots.json), nicht im Backtest.")
+        elif cls.multi:
             print(f"    Coins (--coins): {','.join(ROTATION_COINS)} – gedacht für --intervall 1d")
         print()
 
@@ -97,7 +99,7 @@ def cmd_backtest(args):
     if args.strategie == "alle":
         if params:
             sys.exit("--param geht nur mit einer einzelnen Strategie.")
-        strategies = [cls() for cls in STRATEGIES.values()]
+        strategies = [cls() for cls in STRATEGIES.values() if not cls.meta]
     else:
         strategies = [make_strategy(args.strategie, params)]
     symbols = _symbols(args, any(s.multi for s in strategies))
@@ -264,19 +266,33 @@ def cmd_flotte(args):
         live_mod.PRICE_SNAPSHOT.update(data.current_prices(all_symbols))
     except Exception as e:  # dann holt sich jeder Bot seine Kurse selbst
         print(f"! Gemeinsame Kurse nicht abrufbar: {e}")
-    for b in cfg["bots"]:
+
+    def load_or_create(b):
+        name = b["name"]
+        if LiveBot.exists(name):
+            return LiveBot(name)
+        stop = b.get("stop_loss")
+        bot = LiveBot.create(name, symbols=b["symbole"], interval=b["intervall"],
+                             strategy=b["strategie"], params=b.get("param", {}), cash=cash,
+                             fee=0.001, slippage=0.0005, stop_loss=stop / 100 if stop else None,
+                             short_rate=0.05)
+        print(f"Neuer Bot '{name}': {bot.title}")
+        return bot
+
+    # 1. Durchgang: alle normalen Bots. 2. Durchgang: Bots, die auf die anderen schauen.
+    normal = [b for b in cfg["bots"] if not STRATEGIES[b["strategie"]].meta]
+    meta = [b for b in cfg["bots"] if STRATEGIES[b["strategie"]].meta]
+    for b in normal + meta:
         name = b["name"]
         try:
-            if LiveBot.exists(name):
-                bot = LiveBot(name)
+            bot = load_or_create(b)
+            if bot.strategy.meta:  # frisch von der Platte: der Stand nach diesem Lauf
+                others = [LiveBot(o["name"]) for o in normal if LiveBot.exists(o["name"])]
+                targets = live_mod.mirror_targets(others, bot.symbols)
+                result = bot.step_to(targets, "Gegenteil der anderen Bots")
             else:
-                stop = b.get("stop_loss")
-                bot = LiveBot.create(name, symbols=b["symbole"], interval=b["intervall"],
-                                     strategy=b["strategie"], params=b.get("param", {}), cash=cash,
-                                     fee=0.001, slippage=0.0005, stop_loss=stop / 100 if stop else None,
-                                     short_rate=0.05)
-                print(f"Neuer Bot '{name}': {bot.title}")
-            _report(bot)(bot.step())
+                result = bot.step()
+            _report(bot)(result)
             names.append(name)
         except Exception as e:  # ein kaputter Bot soll die anderen nicht aufhalten
             failed += 1
@@ -303,7 +319,7 @@ def build_parser() -> argparse.ArgumentParser:
         sp.add_argument("--coins", default=",".join(ROTATION_COINS),
                         help="Coins für die Rotation, mit Komma getrennt")
         sp.add_argument("--intervall", default="1h", choices=list(data.INTERVALS), help="Kerzenlänge")
-        choices = list(STRATEGIES) + (["alle"] if allow_all else [])
+        choices = [k for k, c in STRATEGIES.items() if not c.meta] + (["alle"] if allow_all else [])
         sp.add_argument("--strategie", default=strategie_default, choices=choices)
         sp.add_argument("--param", action="append", metavar="NAME=WERT",
                         help="Strategie-Parameter, z. B. --param fast=10 --param slow=30")

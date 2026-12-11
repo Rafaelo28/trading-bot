@@ -85,6 +85,7 @@ Deshalb trennt der Befehl `optimieren` die Daten: Er sucht auf 70 % der Daten
 | `rotation` | **Coin-Rotation**: hält die stärksten von 5 Coins (BTC, ETH, SOL, XRP, BNB), sonst Bargeld |
 | `trend_mix` | **Trend-Abstimmung mit Risiko-Steuerung** (siehe unten). `short` = Anteil für Leerverkauf (0 bis 1), `vol` = Ziel-Schwankung pro Jahr (0.5 = 50 %, 0 = aus) |
 | `trend_korb` | `trend_mix` für mehrere Coins gleichzeitig, jeder Coin bekommt ein gleich großes Stück vom Geld |
+| `gegenteil` | **Gegen-Bot**: schaut auf alle anderen Live-Bots und setzt genau andersherum (nur live in der Flotte) |
 
 **Die Trend-Abstimmung (`trend_mix`) kurz erklärt:**
 1. Vier Trend-Messer stimmen ab: Liegt der Kurs über seinem Durchschnitt der letzten

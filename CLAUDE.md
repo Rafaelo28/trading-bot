@@ -57,12 +57,16 @@
 ## Stand (06.12.2026)
 - **Neustart aller 9 Bots am 06.12.2026 um 15:15 Uhr** (gemeinsam, je 10.000 €, gleiche
   Startkurse). Alter Stand 05./06.12. nur noch in der Git-Historie (vor Commit 7e86bfa).
-- 10 Strategien: buy_hold, sma_cross, rsi_dip, breakout, trend_dip, sma_ls, breakout_ls, rotation,
+- 11 Strategien (inkl. Meta `gegenteil`): buy_hold, sma_cross, rsi_dip, breakout, trend_dip, sma_ls, breakout_ls, rotation,
   trend_mix (Trend-Abstimmung 20/50/100/200 + Risiko-Steuerung `vol`, optional `short`-Anteil),
   trend_korb (trend_mix je Coin, Geld zu gleichen Teilen).
 - Gruppe „Erste Bots“: trend-btc (sma_cross 20/50, 4h),
   vorsichtig-btc (trend_dip, 4h), trend-ls-btc (sma_ls 5/50, 1d, SL 15 %),
   ausbruch-ls-btc (breakout_ls 55/10, 1d, SL 15 %), rotation (30/2/1, 1d, 5 Coins).
+- Gruppe „Gegen-Bot“ (seit 11.12.2026, Wunsch des Nutzers): `gegenteil` (Meta-Strategie,
+  `meta = True`, nur live): Ziel je Coin = −(Summe Positionen aller anderen Bots)/(Summe ihrer
+  Depots), ohne Hebel, Band 0,05. Läuft in `flotte` als 2. Durchgang nach den anderen Bots
+  (`live.mirror_targets`, `LiveBot.step_to`). Nicht im Backtest/CLI-Auswahl.
 - Gruppe „Verbesserte Bots“: trend-mix-btc (0/0.5), trend-mix-ls-btc (0.5/0.5),
   trend-korb (0/0.5, 5 Coins), trend-korb-ls (0.5/0.5, 5 Coins), alle Tageskerzen, ohne Stop-Loss.
 - Ehrlicher Test (letzte ~15 Monate, BTC ca. −60 %): sma_ls +60 %, breakout_ls +46 %,

@@ -82,6 +82,14 @@
       "symbole": ["BTCEUR", "ETHEUR", "SOLEUR", "XRPEUR", "BNBEUR"],
       "intervall": "1d",
       "param": {"short": 0.5, "vol": 0.5}
+    },
+    {
+      "name": "gegenteil",
+      "gruppe": "Gegen-Bot",
+      "beschreibung": "macht genau das Gegenteil aller anderen Bots",
+      "strategie": "gegenteil",
+      "symbole": ["BTCEUR", "ETHEUR", "SOLEUR", "XRPEUR", "BNBEUR"],
+      "intervall": "1d"
     }
   ]
 }

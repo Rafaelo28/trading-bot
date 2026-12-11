@@ -145,6 +145,22 @@ class LiveBot:
                 "new_candle": new_candle, "new_trades": self.broker.trades[n_before:],
                 **self.summary(prices)}
 
+    def step_to(self, targets: dict[str, float], reason: str, band: float = 0.05) -> dict:
+        """Einen Schritt mit vorgegebenen Zielgewichten (z. B. für den Gegen-Bot)."""
+        prices = _prices(self.symbols)
+        n_before = len(self.broker.trades)
+        self._charge_fees(prices)
+        eq = self.broker.equity(prices)
+        want = {s: float(targets.get(s, 0.0)) for s in self.symbols}
+        for s in sorted(self.symbols, key=lambda s: want[s] * eq - self.broker.qty(s) * prices[s]):
+            self.broker.set_exposure(s, want[s], prices, _now(), reason, band)
+        self._log_new_trades(n_before)
+        self.state["last_prices"] = prices
+        self._log_equity(prices)
+        self.save()
+        return {"time": _now(), "prices": prices, "weights": want, "new_candle": False,
+                "new_trades": self.broker.trades[n_before:], **self.summary(prices)}
+
     def summary(self, prices: dict[str, float]) -> dict:
         start_cash = self.state["start_cash"]
         start = self.state["start_prices"]
@@ -189,6 +205,28 @@ class LiveBot:
             w.writerow([_now().isoformat(timespec="seconds"), round(s["equity"], 2),
                         round(s["hold_equity"], 2), round(s["cash"], 2), round(exposure, 3),
                         prices[self.symbols[0]]])
+
+
+def fleet_exposure(bots: list["LiveBot"], symbols: list[str]) -> dict[str, float]:
+    """Gesamtposition aller Bots je Coin, als Anteil am Gesamtdepot aller Bots.
+    -0.28 heißt: Alle zusammen setzen 28 % ihres Geldes auf fallende Kurse."""
+    total_eq, net = 0.0, {s: 0.0 for s in symbols}
+    for bot in bots:
+        prices = _prices(bot.symbols)
+        total_eq += bot.broker.equity(prices)
+        for s in bot.symbols:
+            if s in net:
+                net[s] += bot.broker.qty(s) * prices[s]
+    if total_eq <= 0:
+        return {s: 0.0 for s in symbols}
+    return {s: v / total_eq for s, v in net.items()}
+
+
+def mirror_targets(bots: list["LiveBot"], symbols: list[str]) -> dict[str, float]:
+    """Das Gegenteil der Flotte, ohne Hebel (zusammen höchstens 100 % des Depots)."""
+    t = {s: max(-1.0, min(1.0, -v)) for s, v in fleet_exposure(bots, symbols).items()}
+    gross = sum(abs(v) for v in t.values())
+    return {s: v / gross for s, v in t.items()} if gross > 1 else t
 
 
 # Gemeinsame Momentaufnahme der Kurse für einen Flotten-Lauf: Alle Bots rechnen
