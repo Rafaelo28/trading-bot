@@ -18,12 +18,12 @@
 <line class="grid" x1="64" y1="52.0" x2="776" y2="52.0" stroke-width="1"/>
 <text class="t" x="56" y="56.0" text-anchor="end" style="font-variant-numeric:tabular-nums">10.050 €</text>
 <text class="t" x="64.0" y="388" text-anchor="start">11.12. 09:50</text>
-<text class="t" x="206.4" y="388" text-anchor="middle">11.12. 11:17</text>
-<text class="t" x="348.8" y="388" text-anchor="middle">11.12. 12:44</text>
-<text class="t" x="491.2" y="388" text-anchor="middle">11.12. 14:11</text>
-<text class="t" x="633.6" y="388" text-anchor="middle">11.12. 15:38</text>
-<text class="t" x="776.0" y="388" text-anchor="end">11.12. 17:05</text>
-<polyline class="b" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,114.8 89.3,188.8 138.5,135.1 187.5,78.9 236.6,83.1 285.7,77.5 334.6,51.4 383.8,62.6 432.8,70.0 481.8,107.2 530.8,96.8 579.9,137.0 628.9,165.1 678.2,307.7 727.0,131.0 776.0,91.4"/>
-<polyline class="s0" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,120.5 89.3,142.1 138.5,126.0 187.5,108.0 236.6,109.7 285.7,107.5 334.6,100.4 383.8,105.6 432.8,108.3 481.8,114.4 530.8,112.7 579.9,120.7 628.9,126.8 678.2,152.8 727.0,121.8 776.0,112.7"/>
-<circle class="f0 ring" cx="776.0" cy="112.7" r="4" stroke-width="2"/>
+<text class="t" x="206.4" y="388" text-anchor="middle">11.12. 11:23</text>
+<text class="t" x="348.8" y="388" text-anchor="middle">11.12. 12:56</text>
+<text class="t" x="491.2" y="388" text-anchor="middle">11.12. 14:29</text>
+<text class="t" x="633.6" y="388" text-anchor="middle">11.12. 16:02</text>
+<text class="t" x="776.0" y="388" text-anchor="end">11.12. 17:35</text>
+<polyline class="b" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,114.8 87.7,188.8 133.7,135.1 179.5,78.9 225.5,83.1 271.4,77.5 317.2,51.4 363.1,62.6 409.0,70.0 454.8,107.2 500.7,96.8 546.6,137.0 592.5,165.1 638.6,307.7 684.2,131.0 730.0,91.4 776.0,59.9"/>
+<polyline class="s0" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,120.5 87.7,142.1 133.7,126.0 179.5,108.0 225.5,109.7 271.4,107.5 317.2,100.4 363.1,105.6 409.0,108.3 454.8,114.4 500.7,112.7 546.6,120.7 592.5,126.8 638.6,152.8 684.2,121.8 730.0,112.7 776.0,107.4"/>
+<circle class="f0 ring" cx="776.0" cy="107.4" r="4" stroke-width="2"/>
 </svg>
