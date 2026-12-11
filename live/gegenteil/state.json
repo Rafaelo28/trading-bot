@@ -1,0 +1,124 @@
+{
+  "name": "gegenteil",
+  "symbols": [
+    "BTCEUR",
+    "ETHEUR",
+    "SOLEUR",
+    "XRPEUR",
+    "BNBEUR"
+  ],
+  "interval": "1d",
+  "strategy": "gegenteil",
+  "params": {},
+  "stop_loss": null,
+  "created": "2026-12-11T08:50:05.346687+00:00",
+  "start_cash": 10000.0,
+  "start_prices": {
+    "BTCEUR": 43086.21,
+    "ETHEUR": 1334.36,
+    "SOLEUR": 52.58,
+    "XRPEUR": 0.7189,
+    "BNBEUR": 404.4
+  },
+  "blocked": {},
+  "last_candle": null,
+  "last_prices": {
+    "BTCEUR": 43086.21,
+    "ETHEUR": 1334.36,
+    "SOLEUR": 52.58,
+    "XRPEUR": 0.7189,
+    "BNBEUR": 404.4
+  },
+  "last_update": "2026-12-11T08:50:05.347718+00:00",
+  "broker": {
+    "cash": 6986.025736804249,
+    "fee_rate": 0.001,
+    "slippage": 0.0005,
+    "short_rate": 0.05,
+    "fees_paid": 3.010963299895854,
+    "positions": {
+      "SOLEUR": {
+        "qty": 1.2009479008901875,
+        "avg_price": 52.606289999999994,
+        "open_fees": 0.06317741354912046
+      },
+      "BNBEUR": {
+        "qty": 0.16534233976259916,
+        "avg_price": 404.6022,
+        "open_fees": 0.0668978744210951
+      },
+      "XRPEUR": {
+        "qty": 102.00551299707733,
+        "avg_price": 0.7192594499999999,
+        "open_fees": 0.07336842917524568
+      },
+      "ETHEUR": {
+        "qty": 0.060753592132595534,
+        "avg_price": 1335.0271799999998,
+        "open_fees": 0.08110769677964919
+      },
+      "BTCEUR": {
+        "qty": 0.06324643920386823,
+        "avg_price": 43107.753104999996,
+        "open_fees": 2.726411885970744
+      }
+    },
+    "trades": [
+      {
+        "time": "2026-12-11T08:50:05.347730+00:00",
+        "symbol": "SOLEUR",
+        "side": "KAUF",
+        "price": 52.606289999999994,
+        "qty": 1.2009479008901875,
+        "value": 63.17741354912046,
+        "fee": 0.06317741354912046,
+        "pnl": null,
+        "reason": "Gegenteil der anderen Bots"
+      },
+      {
+        "time": "2026-12-11T08:50:05.347758+00:00",
+        "symbol": "BNBEUR",
+        "side": "KAUF",
+        "price": 404.6022,
+        "qty": 0.16534233976259916,
+        "value": 66.8978744210951,
+        "fee": 0.0668978744210951,
+        "pnl": null,
+        "reason": "Gegenteil der anderen Bots"
+      },
+      {
+        "time": "2026-12-11T08:50:05.347773+00:00",
+        "symbol": "XRPEUR",
+        "side": "KAUF",
+        "price": 0.7192594499999999,
+        "qty": 102.00551299707733,
+        "value": 73.36842917524568,
+        "fee": 0.07336842917524568,
+        "pnl": null,
+        "reason": "Gegenteil der anderen Bots"
+      },
+      {
+        "time": "2026-12-11T08:50:05.347783+00:00",
+        "symbol": "ETHEUR",
+        "side": "KAUF",
+        "price": 1335.0271799999998,
+        "qty": 0.060753592132595534,
+        "value": 81.10769677964919,
+        "fee": 0.08110769677964919,
+        "pnl": null,
+        "reason": "Gegenteil der anderen Bots"
+      },
+      {
+        "time": "2026-12-11T08:50:05.347791+00:00",
+        "symbol": "BTCEUR",
+        "side": "KAUF",
+        "price": 43107.753104999996,
+        "qty": 0.06324643920386823,
+        "value": 2726.411885970744,
+        "fee": 2.726411885970744,
+        "pnl": null,
+        "reason": "Gegenteil der anderen Bots"
+      }
+    ]
+  }
+}
