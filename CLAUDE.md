@@ -8,6 +8,10 @@
 - Ehrlich bleiben: Ergebnisse immer gegen Kaufen & Halten vergleichen, Gebühren und
   Overfitting mitdenken (Train/Test).
 - Der Nutzer hat GitHub Pro (3.000 Actions-Minuten/Monat für private Repos).
+- **Repo ist seit 12.12.2026 öffentlich (public).** Geprüft: keine Schlüssel/Passwörter in der
+  ganzen Git-Geschichte, nur noreply-E-Mails. Darum: niemals Schlüssel, E-Mail-Adressen oder
+  private Details in Dateien oder Commit-Texte schreiben. Actions-Minuten sind bei öffentlichen
+  Repos kostenlos (Minuten-Grenze gilt nur, falls es wieder privat wird).
 - Do-it (eigene Todo-App) darf benutzt werden; Erinnerung „Live-Ergebnisse anschauen“
   steht am 12.12.2026 im Projekt Privat.
 - **Ergebnisse = nur echte Live-Zahlen** (Wunsch vom 06.12.2026): keine Hochrechnungen/
