@@ -1,4 +1,4 @@
-# 🤖 Spielgeld-Bots – Live-Stand
+#Spielgeld-Bots – Live-Stand
 
 Stand: **12.12.2026 21:35 Uhr** · wird etwa stündlich automatisch aktualisiert · alles nur **Spielgeld** (Start je 10.000 €)
 
