@@ -1,8 +1,8 @@
 # 🤖 Spielgeld-Bots – Live-Stand
 
-Stand: **12.12.2026 20:35 Uhr** · wird etwa stündlich automatisch aktualisiert · alles nur **Spielgeld** (Start je 10.000 €)
+Stand: **12.12.2026 21:05 Uhr** · wird etwa stündlich automatisch aktualisiert · alles nur **Spielgeld** (Start je 10.000 €)
 
-**Alle Bots zusammen seit 06.12.2026 15:15 Uhr: -706,15 € (-0,7 %)** · Startgeld 100.000,00 €, jetzt 99.293,85 €, davon schon 64,44 € Gebühren bezahlt
+**Alle Bots zusammen seit 06.12.2026 15:15 Uhr: -727,07 € (-0,7 %)** · Startgeld 100.000,00 €, jetzt 99.272,93 €, davon schon 64,52 € Gebühren bezahlt
 
 ## Erste Bots
 
@@ -10,11 +10,11 @@ Stand: **12.12.2026 20:35 Uhr** · wird etwa stündlich automatisch aktualisiert
 
 | Bot | Strategie | Depot | Gewinn / Verlust | Bitcoin gehalten | Position | Trades |
 |---|---|---:|---:|---:|---|---:|
-| **trend-btc** | Trendfolger, nur long (4h) | 10.224,48 € | +224,48 € (+2,2 %) | +382,14 € (+3,8 %) | BTC long 100 % | 1 |
-| **vorsichtig-btc** | Rücksetzer im Aufwärtstrend (4h) | 10.000,00 € | 0,00 € (+0,0 %) | +382,14 € (+3,8 %) | Bargeld | 0 |
-| **trend-ls-btc** | Trendfolger long & short (Tag) | 9.594,07 € | -405,93 € (-4,1 %) | +382,14 € (+3,8 %) | BTC short 108 % | 1 |
-| **ausbruch-ls-btc** | Ausbruch long & short (Tag) | 9.594,07 € | -405,93 € (-4,1 %) | +382,14 € (+3,8 %) | BTC short 108 % | 1 |
-| **rotation** | die 2 stärksten von 5 Coins (Tag) | 10.000,00 € | 0,00 € (+0,0 %) | +382,14 € (+3,8 %) | Bargeld | 0 |
+| **trend-btc** | Trendfolger, nur long (4h) | 10.237,37 € | +237,37 € (+2,4 %) | +395,23 € (+4,0 %) | BTC long 100 % | 1 |
+| **vorsichtig-btc** | Rücksetzer im Aufwärtstrend (4h) | 10.000,00 € | 0,00 € (+0,0 %) | +395,23 € (+4,0 %) | Bargeld | 0 |
+| **trend-ls-btc** | Trendfolger long & short (Tag) | 9.580,96 € | -419,04 € (-4,2 %) | +395,23 € (+4,0 %) | BTC short 108 % | 1 |
+| **ausbruch-ls-btc** | Ausbruch long & short (Tag) | 9.580,96 € | -419,04 € (-4,2 %) | +395,23 € (+4,0 %) | BTC short 108 % | 1 |
+| **rotation** | die 2 stärksten von 5 Coins (Tag) | 10.000,00 € | 0,00 € (+0,0 %) | +395,23 € (+4,0 %) | Bargeld | 0 |
 
 ## Verbesserte Bots
 
@@ -22,10 +22,10 @@ Stand: **12.12.2026 20:35 Uhr** · wird etwa stündlich automatisch aktualisiert
 
 | Bot | Strategie | Depot | Gewinn / Verlust | Bitcoin gehalten | Position | Trades |
 |---|---|---:|---:|---:|---|---:|
-| **trend-mix-btc** | Trend-Abstimmung, nur long (Tag) | 10.000,00 € | 0,00 € (+0,0 %) | +382,14 € (+3,8 %) | Bargeld | 0 |
-| **trend-mix-ls-btc** | Trend-Abstimmung, halb short (Tag) | 9.857,05 € | -142,95 € (-1,4 %) | +382,14 € (+3,8 %) | BTC short 37 % | 1 |
-| **trend-korb** | Trend-Abstimmung, 5 Coins, nur long (Tag) | 10.000,00 € | 0,00 € (+0,0 %) | +382,14 € (+3,8 %) | Bargeld | 0 |
-| **trend-korb-ls** | Trend-Abstimmung, 5 Coins, halb short (Tag) | 9.975,17 € | -24,83 € (-0,2 %) | +382,14 € (+3,8 %) | ETH, BTC, XRP, BNB, SOL short 33 % | 5 |
+| **trend-mix-btc** | Trend-Abstimmung, nur long (Tag) | 10.000,00 € | 0,00 € (+0,0 %) | +395,23 € (+4,0 %) | Bargeld | 0 |
+| **trend-mix-ls-btc** | Trend-Abstimmung, halb short (Tag) | 9.852,43 € | -147,57 € (-1,5 %) | +395,23 € (+4,0 %) | BTC short 37 % | 1 |
+| **trend-korb** | Trend-Abstimmung, 5 Coins, nur long (Tag) | 10.000,00 € | 0,00 € (+0,0 %) | +395,23 € (+4,0 %) | Bargeld | 0 |
+| **trend-korb-ls** | Trend-Abstimmung, 5 Coins, halb short (Tag) | 9.969,60 € | -30,40 € (-0,3 %) | +395,23 € (+4,0 %) | ETH, BTC, XRP, BNB, SOL short 33 % | 5 |
 
 ## Gegen-Bot
 
@@ -33,7 +33,7 @@ Stand: **12.12.2026 20:35 Uhr** · wird etwa stündlich automatisch aktualisiert
 
 | Bot | Strategie | Depot | Gewinn / Verlust | Bitcoin gehalten | Position | Trades |
 |---|---|---:|---:|---:|---|---:|
-| **gegenteil** | macht genau das Gegenteil aller anderen Bots | 10.049,01 € | +49,01 € (+0,5 %) | +282,37 € (+2,8 %) | SOL, BNB, XRP, ETH, BTC long 19 % | 6 |
+| **gegenteil** | macht genau das Gegenteil aller anderen Bots | 10.051,63 € | +51,63 € (+0,5 %) | +295,33 € (+3,0 %) | SOL, BNB, XRP, ETH, BTC long 19 % | 6 |
 
 **Gewinn / Verlust:** genau so viel hat der Bot seit seinem Start verdient oder verloren, nach allen Gebühren. Keine Hochrechnung, nur echte Live-Kurse. **Bitcoin gehalten:** was dieselben 10.000 € gebracht hätten, wenn man zum selben Zeitpunkt einfach Bitcoin gekauft und liegen gelassen hätte. Ein Bot ist nur gut, wenn er das schlägt.
 
