@@ -23,19 +23,19 @@
   "blocked": {},
   "last_candle": null,
   "last_prices": {
-    "BTCEUR": 43619.82,
-    "ETHEUR": 1454.55,
-    "SOLEUR": 56.11,
-    "XRPEUR": 0.7349,
-    "BNBEUR": 423.2
+    "BTCEUR": 43596.19,
+    "ETHEUR": 1455.71,
+    "SOLEUR": 56.23,
+    "XRPEUR": 0.735,
+    "BNBEUR": 423.4
   },
-  "last_update": "2026-12-20T11:35:36.342528+00:00",
+  "last_update": "2026-12-20T12:06:00.752972+00:00",
   "broker": {
-    "cash": 7043.855000209627,
+    "cash": 8060.565182265381,
     "fee_rate": 0.001,
     "slippage": 0.0005,
     "short_rate": 0.05,
-    "fees_paid": 5.166602039013615,
+    "fees_paid": 6.184329948979334,
     "positions": {
       "SOLEUR": {
         "qty": 1.2009479008901875,
@@ -58,9 +58,9 @@
         "open_fees": 0.08110769677964919
       },
       "BTCEUR": {
-        "qty": 0.06263211800723613,
+        "qty": 0.03927601674058968,
         "avg_price": 42628.40087789521,
-        "open_fees": 2.669907034244101
+        "open_fees": 1.67427378650478
       }
     },
     "trades": [
@@ -139,6 +139,17 @@
         "value": 1047.8269184866324,
         "fee": 1.0478269184866325,
         "pnl": null,
+        "reason": "Gegenteil der anderen Bots"
+      },
+      {
+        "time": "2026-12-20T12:06:00.752985+00:00",
+        "symbol": "BTCEUR",
+        "side": "VERKAUF",
+        "price": 43574.391905000004,
+        "qty": 0.023356101266646452,
+        "value": 1017.7279099657195,
+        "fee": 1.0177279099657195,
+        "pnl": 20.08130106869337,
         "reason": "Gegenteil der anderen Bots"
       }
     ]
