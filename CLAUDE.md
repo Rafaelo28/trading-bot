@@ -43,6 +43,9 @@
   Chat/Repo), Accept
   application/vnd.github+json, X-GitHub-Api-Version 2022-11-28, Content-Type application/json.
   Erster Testlauf 07.12. 12:39 UTC: 204 + Lauf erfolgreich.
+  Workflow holt per `checkout ref: github.ref_name` immer den neuesten Stand (nicht den SHA vom
+  Auslöse-Zeitpunkt; 20.12. 20:05 UTC war ein Lauf 30 Min verzögert → Konflikt + Fehler-Mail).
+  Bei Konflikt beim Speichern: rebase abbrechen, Warnung, Exit 0 (neuerer Stand gilt).
   GitHub-cron nur Reserve `50 */3 * * *` – GitHub ließ die meisten Termine ausfallen
   (05./06.12.: ~2 von 30). Wird der Branch umbenannt (z. B. main), muss der Body bei
   cron-job.org angepasst werden.

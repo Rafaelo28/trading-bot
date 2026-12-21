@@ -22,9 +22,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      # Immer den neuesten Stand des Zweigs holen. Ohne "ref" nähme GitHub den Stand
+      # vom Moment, in dem der Lauf angestoßen wurde – startet ein Lauf verspätet,
+      # rechnet er sonst mit einem veralteten Stand (so geschehen am 20.12.2026).
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref_name }}
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -45,7 +50,15 @@ jobs:
           if git diff --cached --quiet; then echo "Nichts Neues."; exit 0; fi
           git commit -q -m "Bot-Stand $(date -u '+%Y-%m-%d %H:%M') UTC"
           for i in 1 2 3; do
-            git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            if git pull -q --rebase origin "$GITHUB_REF_NAME"; then
+              git push -q origin "HEAD:$GITHUB_REF_NAME" && exit 0
+            elif [ -d .git/rebase-merge ] || [ -d .git/rebase-apply ]; then
+              # Ein anderer Lauf hat schon einen neueren Stand gespeichert. Der gilt;
+              # dieser Lauf wird verworfen, der nächste rechnet mit dem neuen Stand weiter.
+              git rebase --abort
+              echo "::warning::Neuerer Stand schon gespeichert – dieser Lauf wird verworfen."
+              exit 0
+            fi
             sleep 10
           done
           echo "Push fehlgeschlagen" && exit 1
