@@ -18,9 +18,9 @@
   "blocked": {},
   "last_candle": "2026-12-21T00:00:00+00:00",
   "last_prices": {
-    "BTCEUR": 42907.64
+    "BTCEUR": 43093.21
   },
-  "last_update": "2026-12-21T07:05:37.921816+00:00",
+  "last_update": "2026-12-21T07:35:35.506156+00:00",
   "broker": {
     "cash": 0.0,
     "fee_rate": 0.001,
