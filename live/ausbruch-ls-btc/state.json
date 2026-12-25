@@ -18,20 +18,20 @@
   "blocked": {},
   "last_candle": "2026-12-24T00:00:00+00:00",
   "last_prices": {
-    "BTCEUR": 45939.29
+    "BTCEUR": 46016.35
   },
-  "last_update": "2026-12-25T00:05:53.745465+00:00",
+  "last_update": "2026-12-25T00:35:38.989163+00:00",
   "broker": {
-    "cash": 19959.33900476189,
+    "cash": 19959.30848165417,
     "fee_rate": 0.001,
     "slippage": 0.0005,
     "short_rate": 0.05,
-    "fees_paid": 35.660995238111,
+    "fees_paid": 35.69151834582988,
     "positions": {
       "BTCEUR": {
         "qty": -0.23434499285599292,
         "avg_price": 42650.793935,
-        "open_fees": 35.660995238111
+        "open_fees": 35.69151834582988
       }
     },
     "trades": [
