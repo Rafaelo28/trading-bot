@@ -8,26 +8,22 @@
 <line class="b" x1="298.0" y1="18" x2="314.0" y2="18" stroke-width="2" stroke-linecap="round"/>
 <text class="t" x="320.0" y="22">MSCI World halten</text>
 <line class="axis" x1="64" y1="366.0" x2="776" y2="366.0" stroke-width="1"/>
-<text class="t" x="56" y="370.0" text-anchor="end" style="font-variant-numeric:tabular-nums">9.975 €</text>
-<line class="grid" x1="64" y1="303.2" x2="776" y2="303.2" stroke-width="1"/>
-<text class="t" x="56" y="307.2" text-anchor="end" style="font-variant-numeric:tabular-nums">9.980 €</text>
-<line class="grid" x1="64" y1="240.4" x2="776" y2="240.4" stroke-width="1"/>
-<text class="t" x="56" y="244.4" text-anchor="end" style="font-variant-numeric:tabular-nums">9.985 €</text>
-<line class="grid" x1="64" y1="177.6" x2="776" y2="177.6" stroke-width="1"/>
-<text class="t" x="56" y="181.6" text-anchor="end" style="font-variant-numeric:tabular-nums">9.990 €</text>
-<line class="grid" x1="64" y1="114.8" x2="776" y2="114.8" stroke-width="1"/>
-<text class="t" x="56" y="118.8" text-anchor="end" style="font-variant-numeric:tabular-nums">9.995 €</text>
+<text class="t" x="56" y="370.0" text-anchor="end" style="font-variant-numeric:tabular-nums">9.970 €</text>
+<line class="grid" x1="64" y1="261.3" x2="776" y2="261.3" stroke-width="1"/>
+<text class="t" x="56" y="265.3" text-anchor="end" style="font-variant-numeric:tabular-nums">9.980 €</text>
+<line class="grid" x1="64" y1="156.7" x2="776" y2="156.7" stroke-width="1"/>
+<text class="t" x="56" y="160.7" text-anchor="end" style="font-variant-numeric:tabular-nums">9.990 €</text>
 <line class="grid" x1="64" y1="52.0" x2="776" y2="52.0" stroke-width="1"/>
 <text class="t" x="56" y="56.0" text-anchor="end" style="font-variant-numeric:tabular-nums">10.000 €</text>
 <text class="t" x="64.0" y="388" text-anchor="start">28.12. 11:31</text>
-<text class="t" x="206.4" y="388" text-anchor="middle">28.12. 12:02</text>
-<text class="t" x="348.8" y="388" text-anchor="middle">28.12. 12:33</text>
-<text class="t" x="491.2" y="388" text-anchor="middle">28.12. 13:03</text>
-<text class="t" x="633.6" y="388" text-anchor="middle">28.12. 13:34</text>
-<text class="t" x="776.0" y="388" text-anchor="end">28.12. 14:05</text>
-<polyline class="b" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,52.0 83.8,33.0 223.3,113.8 360.7,85.3 499.1,52.0 628.5,66.3 637.7,56.8 775.9,52.0"/>
-<polyline class="s0" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,240.1 83.8,223.4 223.3,318.1 360.7,263.4 499.1,240.1 628.5,284.9 637.7,278.3 775.9,292.4"/>
-<polyline class="s1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.1,240.1 83.8,229.2 223.3,294.4 360.7,212.9 499.1,257.0 628.5,274.4 637.7,248.7 776.0,255.8"/>
-<circle class="f0 ring" cx="775.9" cy="292.4" r="4" stroke-width="2"/>
-<circle class="f1 ring" cx="776.0" cy="255.8" r="4" stroke-width="2"/>
+<text class="t" x="206.4" y="388" text-anchor="middle">28.12. 12:08</text>
+<text class="t" x="348.8" y="388" text-anchor="middle">28.12. 12:45</text>
+<text class="t" x="491.2" y="388" text-anchor="middle">28.12. 13:22</text>
+<text class="t" x="633.6" y="388" text-anchor="middle">28.12. 13:58</text>
+<text class="t" x="776.0" y="388" text-anchor="end">28.12. 14:35</text>
+<polyline class="b" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,52.0 80.6,36.2 197.4,103.5 312.3,79.7 428.2,52.0 536.5,63.9 544.2,56.0 659.9,52.0 776.0,95.5"/>
+<polyline class="s0" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,208.8 80.6,194.9 197.4,273.8 312.3,228.2 428.2,208.8 536.5,246.1 544.2,240.6 659.9,252.3 776.0,326.2"/>
+<polyline class="s1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.1,208.8 80.6,199.7 197.4,254.0 312.4,186.1 428.2,222.8 536.5,237.4 544.2,215.9 660.0,221.9 776.0,204.9"/>
+<circle class="f0 ring" cx="776.0" cy="326.2" r="4" stroke-width="2"/>
+<circle class="f1 ring" cx="776.0" cy="204.9" r="4" stroke-width="2"/>
 </svg>
