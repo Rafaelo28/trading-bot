@@ -20,14 +20,14 @@
 <line class="grid" x1="64" y1="52.0" x2="776" y2="52.0" stroke-width="1"/>
 <text class="t" x="56" y="56.0" text-anchor="end" style="font-variant-numeric:tabular-nums">10.000 €</text>
 <text class="t" x="64.0" y="388" text-anchor="start">28.12. 11:31</text>
-<text class="t" x="206.4" y="388" text-anchor="middle">28.12. 11:44</text>
-<text class="t" x="348.8" y="388" text-anchor="middle">28.12. 11:57</text>
-<text class="t" x="491.2" y="388" text-anchor="middle">28.12. 12:09</text>
-<text class="t" x="633.6" y="388" text-anchor="middle">28.12. 12:22</text>
-<text class="t" x="776.0" y="388" text-anchor="end">28.12. 12:35</text>
-<polyline class="b" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,52.0 111.6,33.0 446.3,113.8 775.8,85.3"/>
-<polyline class="s0" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,240.1 111.6,223.4 446.3,318.1 775.8,263.4"/>
-<polyline class="s1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.2,240.1 111.6,229.2 446.3,294.4 776.0,212.9"/>
-<circle class="f0 ring" cx="775.8" cy="263.4" r="4" stroke-width="2"/>
-<circle class="f1 ring" cx="776.0" cy="212.9" r="4" stroke-width="2"/>
+<text class="t" x="206.4" y="388" text-anchor="middle">28.12. 11:50</text>
+<text class="t" x="348.8" y="388" text-anchor="middle">28.12. 12:09</text>
+<text class="t" x="491.2" y="388" text-anchor="middle">28.12. 12:27</text>
+<text class="t" x="633.6" y="388" text-anchor="middle">28.12. 12:46</text>
+<text class="t" x="776.0" y="388" text-anchor="end">28.12. 13:05</text>
+<polyline class="b" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,52.0 96.5,33.0 324.7,113.8 549.5,85.3 776.0,52.0"/>
+<polyline class="s0" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,240.1 96.5,223.4 324.7,318.1 549.5,263.4 776.0,240.1"/>
+<polyline class="s1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.1,240.1 96.5,229.2 324.7,294.4 549.6,212.9 776.0,257.0"/>
+<circle class="f0 ring" cx="776.0" cy="240.1" r="4" stroke-width="2"/>
+<circle class="f1 ring" cx="776.0" cy="257.0" r="4" stroke-width="2"/>
 </svg>
