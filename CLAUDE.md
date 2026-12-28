@@ -21,6 +21,14 @@
 
 ## Technik
 - Python 3, Abhängigkeiten: requests, pandas, numpy (pytest für Tests).
+- Aktien & Gold (seit 28.12.2026): Xetra-ETFs über Yahoo-Chart-API (`data.is_yahoo`: Symbol mit
+  Punkt, z. B. EUNL.DE MSCI World, SXR8.DE S&P 500, EXS1.DE DAX, 4GLD.DE Xetra-Gold), nur 1d,
+  Index = Handelstag 0 Uhr UTC (passt zu Krypto-Tageskerzen), laufender Tag wird weggelassen.
+  Live: Ziele in state["pending"], ETF-Teil wird nur bei `data.market_open` gehandelt.
+  Yahoo gibt bei vielen Abrufen HTTP 429 → Zwischenspeicher + Wartezeit. Stooq ist gesperrt.
+  Ergebnis Forschung: Trend-Regeln taugen NICHT für Aktien/Gold (World +13 % statt +518 %
+  seit 2011); feste Mischung + Nachjustieren schon (60/30/10 World/Gold/BTC 2018–2026:
+  +16,4 %/Jahr, Absturz −26 %). Bots: welt-gold (70/30), welt-gold-btc (60/30/10).
 - Daten: Binance Public Market Data `https://data-api.binance.vision/api/v3`
   (kein Key). `api.binance.com` ist aus der Cloud-Umgebung gesperrt, der
   data-api-Spiegel funktioniert. Ausweich-Quellen: Kraken, Coinbase.
@@ -55,7 +63,8 @@
   live_bots.json + live_verlauf.json hochladen (upload_asset), datasets/live_bots und
   datasets/live_verlauf per update auf die neue url + updated.at setzen.
   Seite: Kacheln (Summe, bester/schlechtester Bot, Bitcoin gehalten), Tabelle je Bot,
-  3 Verlaufs-Diagramme (Erste, Verbesserte, Gegen-Bot; Gruppen über `data-series`).
+  5 Verlaufs-Diagramme (Erste, Verbesserte, Aktien & Gold, Gegen-Bot, Vergleich; `data-series`).
+  Kacheln/Summe nur Portfolio-Bots (Feld `portfolio` in live_bots).
   Kachel „Bitcoin gehalten“ nimmt den am frühesten gestarteten Bot. Backtests: `scripts/backtest_daten.py`.
 - STATUS.md: Gewinn/Verlust in € + %, Bitcoin gehalten in €, Summe aller Bots. Ein
   Flotten-Lauf holt die Kurse einmal für alle Bots (`live.PRICE_SNAPSHOT`).
@@ -65,11 +74,13 @@
 ## Stand (06.12.2026)
 - **Neustart aller 9 Bots am 06.12.2026 um 15:15 Uhr** (gemeinsam, je 10.000 €, gleiche
   Startkurse). Alter Stand 05./06.12. nur noch in der Git-Historie (vor Commit 7e86bfa).
-- 11 Strategien (inkl. Meta `gegenteil`): buy_hold, sma_cross, rsi_dip, breakout, trend_dip, sma_ls, breakout_ls, rotation,
+- 12 Strategien (inkl. Meta `gegenteil` und `mischung`): buy_hold, sma_cross, rsi_dip, breakout, trend_dip, sma_ls, breakout_ls, rotation,
   trend_mix (Trend-Abstimmung 20/50/100/200 + Risiko-Steuerung `vol`, optional `short`-Anteil),
   trend_korb (trend_mix je Coin, Geld zu gleichen Teilen).
-- Gruppe „Erste Bots“: trend-btc (sma_cross 20/50, 4h),
-  vorsichtig-btc (trend_dip, 4h), trend-ls-btc (sma_ls 5/50, 1d, SL 15 %),
+- **Portfolio vs. Vergleich (Wunsch 28.12.2026):** trend-btc und vorsichtig-btc laufen nur zum
+  Vergleich (`"portfolio": false`, eigene Gruppe), zählen nicht in „Mein Portfolio“. Gegen-Bot
+  spiegelt nur Portfolio-Bots.
+- Gruppe „Erste Bots“: trend-ls-btc (sma_ls 5/50, 1d, SL 15 %),
   ausbruch-ls-btc (breakout_ls 55/10, 1d, SL 15 %), rotation (30/2/1, 1d, 5 Coins).
 - Gruppe „Gegen-Bot“ (seit 11.12.2026, Wunsch des Nutzers): `gegenteil` (Meta-Strategie,
   `meta = True`, nur live): Ziel je Coin = −(Summe Positionen aller anderen Bots)/(Summe ihrer

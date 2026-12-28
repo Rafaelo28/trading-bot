@@ -16,7 +16,7 @@ lässt neun Bots etwa stündlich rechnen und aktualisiert diese Seite.
 | **Binance Public Data** (`data-api.binance.vision`) | Krypto, live, Historie ab 2017 | **nein** | **wird hier benutzt** |
 | Kraken / Coinbase API | Krypto, live | nein | gute Ausweich-Quellen |
 | CoinGecko | Krypto-Preise | nein | eher für Übersichten, wenige Abrufe |
-| Yahoo Finance (`yfinance`) | Aktien, ETFs, Indizes | nein | inoffiziell, kann jederzeit kaputtgehen, teils verzögert |
+| **Yahoo Finance** (Chart-Schnittstelle) | Aktien, ETFs, Indizes | **nein** | **wird für Aktien & Gold benutzt** (Xetra-ETFs in Euro); inoffiziell, bremst bei zu vielen Abrufen |
 | Alpaca | US-Aktien + **kostenloses Paper-Trading-Depot** | ja (kostenloses Konto) | ideal, falls wir später Aktien wollen |
 | Finnhub / Alpha Vantage / Twelve Data | Aktien | ja (kostenlos) | strenge Abruf-Limits |
 
@@ -85,7 +85,8 @@ Deshalb trennt der Befehl `optimieren` die Daten: Er sucht auf 70 % der Daten
 | `rotation` | **Coin-Rotation**: hält die stärksten von 5 Coins (BTC, ETH, SOL, XRP, BNB), sonst Bargeld |
 | `trend_mix` | **Trend-Abstimmung mit Risiko-Steuerung** (siehe unten). `short` = Anteil für Leerverkauf (0 bis 1), `vol` = Ziel-Schwankung pro Jahr (0.5 = 50 %, 0 = aus) |
 | `trend_korb` | `trend_mix` für mehrere Coins gleichzeitig, jeder Coin bekommt ein gleich großes Stück vom Geld |
-| `gegenteil` | **Gegen-Bot**: schaut auf alle anderen Live-Bots und setzt genau andersherum (nur live in der Flotte) |
+| `mischung` | **Feste Mischung**: feste Anteile (z. B. 60 % Aktien-Welt, 30 % Gold, 10 % Bitcoin), nachjustiert ab 5 Prozentpunkten Abweichung |
+| `gegenteil` | **Gegen-Bot**: schaut auf die anderen Portfolio-Bots und setzt genau andersherum (nur live in der Flotte) |
 
 **Die Trend-Abstimmung (`trend_mix`) kurz erklärt:**
 1. Vier Trend-Messer stimmen ab: Liegt der Kurs über seinem Durchschnitt der letzten
@@ -186,6 +187,43 @@ sind Lehrbuch-Werte und wurden nicht auf diesen Daten ausgesucht.
 
 Die Zahlen dieses Abschnitts lassen sich mit `python scripts/backtest_daten.py <ordner>`
 und `python scripts/robustheit.py` neu berechnen.
+
+### Aktien & Gold (seit 28.12.2026)
+
+Gehandelt werden ETFs an der deutschen Börse Xetra, in Euro und nur zu Börsenzeiten
+(Mo–Fr 9–17:30 Uhr): iShares Core MSCI World (`EUNL.DE`) und Xetra-Gold (`4GLD.DE`),
+Kurse kostenlos von Yahoo Finance.
+
+**Wichtigste Erkenntnis:** Unsere Trend-Regeln, die bei Krypto gut sind, **funktionieren
+bei Aktien und Gold nicht**. Aktien erholen sich nach Rücksetzern meist schnell, die
+kurzen Trend-Signale steigen genau falsch aus:
+
+| seit 2011 (MSCI World) bzw. 2001 (S&P 500) | Rendite gesamt | größter Absturz |
+|---|---:|---:|
+| MSCI World halten | +518 % | −34 % |
+| MSCI World mit Trend-Abstimmung | +13 % | −22 % |
+| S&P 500 halten (seit 2001) | +460 % | −56 % |
+| S&P 500 mit Trend-Abstimmung | −5 % | −34 % |
+| S&P 500 mit 200-Tage-Linie | +276 % | −24 % |
+
+Was dagegen gut funktioniert, ist **Streuung mit fester Mischung** (regelmäßig nachjustiert):
+
+| 2018–2026 | Rendite pro Jahr | größter Absturz | letzte 15 Monate |
+|---|---:|---:|---:|
+| nur MSCI World halten | +12,8 % | −34 % | +25 % |
+| nur Bitcoin halten | +24,5 % | −77 % | −53 % |
+| **70 % World / 30 % Gold** | +13,5 % | −25 % | +24 % |
+| **60 % World / 30 % Gold / 10 % Bitcoin** | +16,4 % | −26 % | +14 % |
+
+Deshalb laufen seit 28.12.2026 zwei Mischungs-Bots (`welt-gold`, `welt-gold-btc`).
+Eine „Notbremse“ (nur über der 200-Tage-Linie halten) hat die Abstürze zwar kleiner
+gemacht, aber zu viel Rendite gekostet.
+
+### Nur zum Vergleich
+
+`trend-btc` (4h-Trendfolger) und `vorsichtig-btc` (Rücksetzer im Aufwärtstrend) waren im
+8-Jahres-Härtetest am schwächsten. Sie laufen weiter, zählen aber seit 28.12.2026 nicht
+mehr zum Portfolio (in `bots.json`: `"portfolio": false`).
 
 ---
 
