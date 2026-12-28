@@ -18,14 +18,14 @@
 <line class="grid" x1="64" y1="52.0" x2="776" y2="52.0" stroke-width="1"/>
 <text class="t" x="56" y="56.0" text-anchor="end" style="font-variant-numeric:tabular-nums">10.040 €</text>
 <text class="t" x="64.0" y="388" text-anchor="start">28.12. 11:31</text>
-<text class="t" x="206.4" y="388" text-anchor="middle">28.12. 12:50</text>
-<text class="t" x="348.8" y="388" text-anchor="middle">28.12. 14:09</text>
-<text class="t" x="491.2" y="388" text-anchor="middle">28.12. 15:28</text>
-<text class="t" x="633.6" y="388" text-anchor="middle">28.12. 16:46</text>
-<text class="t" x="776.0" y="388" text-anchor="end">28.12. 18:05</text>
-<polyline class="b" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,209.0 71.8,203.1 126.3,228.3 180.1,219.4 234.2,209.0 284.9,213.5 288.4,210.5 342.5,209.0 396.8,225.3 450.8,171.8 505.2,143.6 559.7,173.3 613.3,82.7 667.5,127.3 721.6,152.5 776.0,128.7"/>
-<polyline class="s0" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,267.8 71.8,262.6 126.3,292.2 180.1,275.1 234.2,267.8 284.9,281.8 288.4,279.7 342.5,284.1 396.8,311.8 450.8,274.5 505.2,225.4 559.7,280.9 613.3,181.8 667.5,222.7 721.6,244.7 776.0,247.6"/>
-<polyline class="s1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,267.8 71.8,264.4 126.3,284.8 180.1,259.3 234.2,273.1 284.9,278.5 288.4,270.5 342.6,272.7 396.8,266.3 450.8,244.0 505.2,200.7 559.7,253.9 613.3,146.4 667.5,206.4 721.6,235.5 776.0,218.4"/>
+<text class="t" x="206.4" y="388" text-anchor="middle">28.12. 12:56</text>
+<text class="t" x="348.8" y="388" text-anchor="middle">28.12. 14:21</text>
+<text class="t" x="491.2" y="388" text-anchor="middle">28.12. 15:45</text>
+<text class="t" x="633.6" y="388" text-anchor="middle">28.12. 17:10</text>
+<text class="t" x="776.0" y="388" text-anchor="end">28.12. 18:35</text>
+<polyline class="b" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,209.0 71.2,203.1 122.0,228.3 171.9,219.4 222.3,209.0 269.3,213.5 272.7,210.5 322.9,209.0 373.4,225.3 423.6,171.8 474.1,143.6 524.9,173.3 574.6,82.7 625.1,127.3 675.4,152.5 725.9,128.7 776.0,128.7"/>
+<polyline class="s0" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,267.8 71.2,262.6 122.0,292.2 171.9,275.1 222.3,267.8 269.3,281.8 272.7,279.7 322.9,284.1 373.4,311.8 423.6,274.5 474.1,225.4 524.9,280.9 574.6,181.8 625.1,222.7 675.4,244.7 725.9,247.6 776.0,247.6"/>
+<polyline class="s1" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="64.0,267.8 71.2,264.4 122.0,284.8 171.9,259.3 222.3,273.1 269.3,278.5 272.7,270.5 323.0,272.7 373.4,266.3 423.6,244.0 474.1,200.7 524.9,253.9 574.7,146.4 625.1,206.4 675.4,235.5 725.9,218.4 776.0,218.4"/>
 <circle class="f0 ring" cx="776.0" cy="247.6" r="4" stroke-width="2"/>
 <circle class="f1 ring" cx="776.0" cy="218.4" r="4" stroke-width="2"/>
 </svg>
