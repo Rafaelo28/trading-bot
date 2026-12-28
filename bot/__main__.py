@@ -287,7 +287,8 @@ def cmd_flotte(args):
         try:
             bot = load_or_create(b)
             if bot.strategy.meta:  # frisch von der Platte: der Stand nach diesem Lauf
-                others = [LiveBot(o["name"]) for o in normal if LiveBot.exists(o["name"])]
+                others = [LiveBot(o["name"]) for o in normal
+                          if LiveBot.exists(o["name"]) and o.get("portfolio", True)]
                 targets = live_mod.mirror_targets(others, bot.symbols)
                 result = bot.step_to(targets, "Gegenteil der anderen Bots")
             else:

@@ -258,3 +258,53 @@ def test_mirror_bot_steps_to_targets(monkeypatch, tmp_path):
     assert s["positions"]["BTCEUR"]["value"] == pytest.approx(300)
     assert "ETHEUR" not in s["positions"]
     assert live.LiveBot("gegen").broker.qty("BTCEUR") == pytest.approx(3)
+
+
+# ---------- Aktien & Gold: feste Mischung, Börsenzeiten, Yahoo-Daten ----------
+def test_mischung_rebalances_back_to_target():
+    a = candles(np.full(300, 100.0), freq="1D")
+    b = candles(np.linspace(100, 200, 300), freq="1D")      # B verdoppelt sich
+    r = run_backtest({"A": a, "B": b}, make_strategy("mischung", {"anteile": [0.5, 0.5]}),
+                     cash=1000, fee=0.0, slippage=0.0)
+    assert r.metrics["trades"] > 2                           # es wurde nachjustiert
+    sells_b = [t for t in r.trades if t.symbol == "B" and t.side == "VERKAUF"]
+    assert sells_b                                            # Gewinner wird teils verkauft
+    with pytest.raises(ValueError):
+        make_strategy("mischung", {"anteile": [0.8, 0.8]})  # mehr als 100 %
+
+
+def test_etf_waits_for_market_hours(monkeypatch, tmp_path):
+    from bot import live
+    monkeypatch.setenv("BOT_RUNS_DIR", str(tmp_path))
+    prices = {"BTCEUR": 100.0, "EUNL.DE": 50.0}
+    monkeypatch.setattr(live, "PRICE_SNAPSHOT", dict(prices))
+    df = candles(np.full(400, 100.0), freq="1D")
+    monkeypatch.setattr(live.data, "latest_candles", lambda s, iv, n: df)
+    is_open = {"v": False}
+    monkeypatch.setattr(live.data, "market_open", lambda s: s == "BTCEUR" or is_open["v"])
+    bot = live.LiveBot.create("mix", symbols=["EUNL.DE", "BTCEUR"], interval="1d", strategy="mischung",
+                              params={"anteile": [0.6, 0.4]}, cash=1000, fee=0.0, slippage=0.0, stop_loss=None)
+    bot.step()                                   # Börse zu: nur Bitcoin wird gekauft
+    assert bot.broker.qty("BTCEUR") > 0 and bot.broker.qty("EUNL.DE") == 0
+    assert "EUNL.DE" in bot.state["pending"]
+    is_open["v"] = True
+    bot.step()                                   # Börse auf: jetzt der ETF
+    assert bot.broker.qty("EUNL.DE") * 50 == pytest.approx(600, rel=0.01)
+    assert not bot.state["pending"]
+
+
+def test_yahoo_candles_parse_and_drop_running_day(monkeypatch):
+    from bot import data
+    import time as _time
+    now = _time.time()
+    days = [now - 3 * 86400, now - 2 * 86400, now - 86400, now]
+    fake = {"meta": {"exchangeTimezoneName": "Europe/Berlin",
+                     "currentTradingPeriod": {"regular": {"start": now - 3600, "end": now + 3600}}},
+            "timestamp": [int(t) for t in days],
+            "indicators": {"quote": [{"open": [1, 2, 3, 4], "high": [1, 2, 3, 4], "low": [1, 2, 3, 4],
+                                      "close": [1, 2, None, 4], "volume": [0, 0, 0, 0]}]}}
+    monkeypatch.setattr(data, "_yahoo_chart", lambda s, p: fake)
+    monkeypatch.setattr(data, "_yahoo_hist", {})
+    df = data._yahoo_candles("TEST.DE", days=10)
+    assert list(df["close"]) == [1.0, 2.0]       # Lücke raus, heutiger (laufender) Tag raus
+    assert all(t.hour == 0 for t in df.index)    # Handelstag um 0 Uhr UTC

@@ -2,23 +2,6 @@
   "kapital": 10000,
   "bots": [
     {
-      "name": "trend-btc",
-      "beschreibung": "Trendfolger, nur long (4h)",
-      "strategie": "sma_cross",
-      "symbole": ["BTCEUR"],
-      "intervall": "4h",
-      "param": {"fast": 20, "slow": 50},
-      "gruppe": "Erste Bots"
-    },
-    {
-      "name": "vorsichtig-btc",
-      "beschreibung": "Rücksetzer im Aufwärtstrend (4h)",
-      "strategie": "trend_dip",
-      "symbole": ["BTCEUR"],
-      "intervall": "4h",
-      "gruppe": "Erste Bots"
-    },
-    {
       "name": "trend-ls-btc",
       "beschreibung": "Trendfolger long & short (Tag)",
       "strategie": "sma_ls",
@@ -84,12 +67,49 @@
       "param": {"short": 0.5, "vol": 0.5}
     },
     {
+      "name": "welt-gold",
+      "gruppe": "Aktien & Gold",
+      "beschreibung": "70 % Aktien-Welt, 30 % Gold, nachjustiert",
+      "strategie": "mischung",
+      "symbole": ["EUNL.DE", "4GLD.DE"],
+      "intervall": "1d",
+      "param": {"anteile": [0.7, 0.3]}
+    },
+    {
+      "name": "welt-gold-btc",
+      "gruppe": "Aktien & Gold",
+      "beschreibung": "60 % Aktien-Welt, 30 % Gold, 10 % Bitcoin, nachjustiert",
+      "strategie": "mischung",
+      "symbole": ["EUNL.DE", "4GLD.DE", "BTCEUR"],
+      "intervall": "1d",
+      "param": {"anteile": [0.6, 0.3, 0.1]}
+    },
+    {
       "name": "gegenteil",
       "gruppe": "Gegen-Bot",
       "beschreibung": "macht genau das Gegenteil aller anderen Bots",
       "strategie": "gegenteil",
       "symbole": ["BTCEUR", "ETHEUR", "SOLEUR", "XRPEUR", "BNBEUR"],
       "intervall": "1d"
+    },
+    {
+      "name": "trend-btc",
+      "beschreibung": "Trendfolger, nur long (4h)",
+      "strategie": "sma_cross",
+      "symbole": ["BTCEUR"],
+      "intervall": "4h",
+      "param": {"fast": 20, "slow": 50},
+      "gruppe": "Nur zum Vergleich (zählt nicht zum Portfolio)",
+      "portfolio": false
+    },
+    {
+      "name": "vorsichtig-btc",
+      "beschreibung": "Rücksetzer im Aufwärtstrend (4h)",
+      "strategie": "trend_dip",
+      "symbole": ["BTCEUR"],
+      "intervall": "4h",
+      "gruppe": "Nur zum Vergleich (zählt nicht zum Portfolio)",
+      "portfolio": false
     }
   ]
 }

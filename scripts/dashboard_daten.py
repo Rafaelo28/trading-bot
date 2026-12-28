@@ -4,10 +4,11 @@ Aufruf:  python scripts/dashboard_daten.py <ausgabe-ordner>
 Liest den Stand der Live-Bots aus live/ (kein Internet nötig) und schreibt
 zwei JSON-Dateien ({rows, meta}):
   live_bots.json     je Bot: Depot, genauer Gewinn/Verlust in Euro nach Gebühren,
-                     was Bitcoin halten mit denselben 10.000 € gebracht hätte,
-                     Gebühren, Trades, Position
+                     was einfaches Halten (Bitcoin bzw. MSCI World) mit denselben
+                     10.000 € gebracht hätte, Gebühren, Trades, Position, und ob der Bot
+                     zum Portfolio zählt oder nur zum Vergleich läuft
   live_verlauf.json  Depotwert jedes Bots bei jedem Lauf seit dem Start,
-                     dazu "bitcoin-halten" als Vergleich
+                     dazu "bitcoin-halten" und "welt-halten" als Vergleich
 Keine Hochrechnungen und keine Backtests – die stehen in scripts/backtest_daten.py.
 """
 from __future__ import annotations
@@ -23,6 +24,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("BOT_RUNS_DIR", "live")
 
+from bot.fmt import base  # noqa: E402
 from bot.live import LiveBot  # noqa: E402
 
 MAX_POINTS = 400  # pro Linie, damit die Datei klein bleibt
@@ -42,7 +44,7 @@ def position_text(summary: dict) -> str:
         pos = {s: p for s, p in summary["positions"].items() if (p["qty"] > 0) == is_long}
         if pos and eq > 0:
             share = sum(abs(p["value"]) for p in pos.values()) / eq
-            coins = ", ".join(s.removesuffix("EUR") for s in pos)
+            coins = ", ".join(base(s) for s in pos)
             parts.append(f"{coins} {side} {share * 100:.0f} %")
     return "; ".join(parts) or "Bargeld"
 
@@ -53,7 +55,7 @@ def main(out_dir: Path):
     cfg = json.loads((ROOT / "bots.json").read_text())
 
     bots, curves = [], []
-    bench_done = False
+    bench_done = set()
     for b in cfg["bots"]:
         if not LiveBot.exists(b["name"]):
             continue
@@ -67,6 +69,9 @@ def main(out_dir: Path):
             "gewinn_pct": round(s["return"], 6),
             "bitcoin": round(s["hold_equity"] - start, 4),
             "gebuehren": round(s["fees"], 4),
+            "halten_name": base(bot.symbols[0]),
+            "portfolio": bool(b.get("portfolio", True)),
+            "zaehlt": "ja" if b.get("portfolio", True) else "nur Vergleich",
             "trades": len(bot.broker.trades),
             "position": position_text(s),
             "startgeld": start,
@@ -77,12 +82,13 @@ def main(out_dir: Path):
         eq = thin(eq)
         curves += [{"zeit": t[:19] + "Z", "bot": b["name"], "depot": round(float(v), 2)}
                    for t, v in zip(eq["time"], eq["equity"])]
-        if not bench_done and bot.symbols[0] == "BTCEUR":
-            curves += [{"zeit": t[:19] + "Z", "bot": "bitcoin-halten", "depot": round(float(v), 2)}
+        bench = {"BTCEUR": "bitcoin-halten", "EUNL.DE": "welt-halten"}.get(bot.symbols[0])
+        if bench and bench not in bench_done:
+            curves += [{"zeit": t[:19] + "Z", "bot": bench, "depot": round(float(v), 2)}
                        for t, v in zip(eq["time"], eq["hold"])]
-            bench_done = True
+            bench_done.add(bench)
 
-    bots.sort(key=lambda r: r["gewinn"], reverse=True)
+    bots.sort(key=lambda r: (not r["portfolio"], -r["gewinn"]))   # Portfolio zuerst
     stand = max((r["stand"] for r in bots), default="")
     meta = [{"label": "dashboard_daten.py", "value": code, "type": "code", "lang": "python"},
             {"label": "Eingabe", "value": "Ordner live/ des Projekts (Stand der Live-Bots, "

@@ -312,6 +312,38 @@ class TrendKorb(TrendMix):
         return w / len(dfs)
 
 
+class Mischung(Strategy):
+    key = "mischung"
+    title = "Feste Mischung, regelmäßig nachjustiert"
+    idea = ("Hält jeden Wert mit einem festen Anteil, z. B. 60 % Aktien-Welt, 30 % Gold und "
+            "10 % Bitcoin. Läuft ein Wert dem anderen davon, wird nachjustiert, sobald ein "
+            "Anteil um mehr als 5 Prozentpunkte abweicht: Was gestiegen ist, wird etwas "
+            "verkauft, was gefallen ist, nachgekauft. Keine Kursprognose, sondern Streuung: "
+            "Aktien, Gold und Krypto fallen selten alle gleichzeitig. Ohne Angabe von "
+            "`anteile` bekommt jeder Wert gleich viel.")
+    multi = True
+    band = 0.05
+    defaults = {"anteile": None}
+
+    def valid(self):
+        a = self.params["anteile"]
+        return a is None or (all(x >= 0 for x in a) and sum(a) <= 1.0 + 1e-9)
+
+    def weights(self, dfs):
+        idx = next(iter(dfs.values())).index
+        a = self.params["anteile"]
+        if a is None:
+            a = [1.0 / len(dfs)] * len(dfs)
+        if len(a) != len(dfs):
+            raise ValueError(f"mischung: {len(a)} Anteile für {len(dfs)} Werte angegeben.")
+        return pd.DataFrame({sym: float(x) for sym, x in zip(dfs, a)}, index=idx)
+
+    @property
+    def short(self):
+        a = self.params["anteile"]
+        return "mischung " + ("gleich" if a is None else "/".join(f"{x * 100:.0f}" for x in a))
+
+
 class Gegenteil(Strategy):
     key = "gegenteil"
     title = "Gegen-Bot: das Gegenteil aller anderen Bots"
@@ -333,7 +365,7 @@ class Gegenteil(Strategy):
 STRATEGIES: dict[str, type[Strategy]] = {
     cls.key: cls for cls in (BuyAndHold, SmaCross, RsiDip, Breakout, TrendDip,
                              SmaLongShort, BreakoutLongShort, Rotation, TrendMix, TrendKorb,
-                             Gegenteil)
+                             Mischung, Gegenteil)
 }
 
 

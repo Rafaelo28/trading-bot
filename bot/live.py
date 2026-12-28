@@ -131,11 +131,10 @@ class LiveBot:
                 if b and w * b <= 0:
                     self.state["blocked"].pop(s)
                 want[s] = 0.0 if s in self.state["blocked"] else w
-            eq = self.broker.equity(prices)
-            band = getattr(self.strategy, "band", DEFAULT_BAND)
-            for s in sorted(self.symbols, key=lambda s: want[s] * eq - self.broker.qty(s) * prices[s]):
-                self.broker.set_exposure(s, want[s], prices, _now(), f"Signal {self.strategy.short}", band)
+            # Ziele merken; gehandelt wird je Wert, sobald seine Börse offen ist
+            self.state["pending"] = want
             self.state["last_candle"] = last_closed.isoformat()
+        self._apply_pending(prices)
 
         self._log_new_trades(n_before)
         self.state["last_prices"] = prices
@@ -144,6 +143,26 @@ class LiveBot:
         return {"time": _now(), "prices": prices, "weights": weights.to_dict(),
                 "new_candle": new_candle, "new_trades": self.broker.trades[n_before:],
                 **self.summary(prices)}
+
+    def _apply_pending(self, prices: dict[str, float]):
+        """Offene Ziele umsetzen – Krypto sofort, Börsen-ETFs nur zu Börsenzeiten.
+        Ein Ziel bleibt gemerkt, bis es erreicht ist (z. B. wenn erst ein ETF-Verkauf
+        am Morgen das Bargeld für einen Kauf freimacht)."""
+        pending = self.state.get("pending") or {}
+        open_syms = [s for s in self.symbols if s in pending and data.market_open(s)]
+        if not open_syms:
+            return
+        band = getattr(self.strategy, "band", DEFAULT_BAND)
+        eq = self.broker.equity(prices)
+        for s in sorted(open_syms, key=lambda s: pending[s] * eq - self.broker.qty(s) * prices[s]):
+            self.broker.set_exposure(s, pending[s], prices, _now(), f"Signal {self.strategy.short}", band)
+        eq = self.broker.equity(prices)
+        for s in open_syms:
+            q = self.broker.qty(s)
+            gap = abs(pending[s] * eq - q * prices[s])
+            if (pending[s] == 0 and q == 0) or gap < max(min(band, 1.0) * eq, 1.0):
+                pending.pop(s)
+        self.state["pending"] = pending
 
     def step_to(self, targets: dict[str, float], reason: str, band: float = 0.05) -> dict:
         """Einen Schritt mit vorgegebenen Zielgewichten (z. B. für den Gegen-Bot)."""

@@ -11,13 +11,20 @@ def de(x: float, digits: int = 2) -> str:
 
 
 def ccy(symbol: str) -> str:
+    if "." in symbol:          # Börsen-ETF an der Xetra (in Euro)
+        return "€"
     for q, sign in (("EUR", "€"), ("USDT", "USDT"), ("USDC", "USDC"), ("BTC", "BTC")):
         if symbol.endswith(q):
             return sign
     return ""
 
 
+NAMES = {"EUNL.DE": "MSCI World", "SXR8.DE": "S&P 500", "EXS1.DE": "DAX", "4GLD.DE": "Gold"}
+
+
 def base(symbol: str) -> str:
+    if symbol in NAMES:
+        return NAMES[symbol]
     for q in ("EUR", "USDT", "USDC", "FDUSD", "BTC", "ETH"):
         if symbol.endswith(q) and len(symbol) > len(q):
             return symbol[: -len(q)]

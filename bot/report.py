@@ -176,17 +176,19 @@ def _group_section(cfgs: list[dict], out_dir: Path, chart_name: str, trades: lis
         s = bot.summary(prices)
         eq = _read_equity(bot.dir / "equity.csv")
         series.append((name, _thin(eq["equity"])))
-        if bench is None and bot.symbols[0] == "BTCEUR" and len(eq):
-            bench = ("Bitcoin halten", _thin(eq["hold"]))
+        if bench is None and len(eq):
+            bench = (f"{base(bot.symbols[0])} halten", _thin(eq["hold"]))
         start = bot.state["start_cash"]
         rows.append([f"**{name}**", cfg.get("beschreibung", bot.strategy.title),
                      money(s["equity"]), _gain(s["equity"] - start, s["return"]),
-                     _gain(s["hold_equity"] - start, s["hold_return"]), _positions(s),
-                     str(len(bot.broker.trades))])
-        totals["start"] += start
-        totals["equity"] += s["equity"]
-        totals["fees"] += s["fees"]
-        totals["since"] = min(totals["since"] or bot.state["created"], bot.state["created"])
+                     f"{_gain(s['hold_equity'] - start, s['hold_return'])} {base(bot.symbols[0])}",
+                     _positions(s), str(len(bot.broker.trades))])
+        if cfg.get("portfolio", True):  # Vergleichs-Bots zählen nicht zum Portfolio
+            totals["n"] += 1
+            totals["start"] += start
+            totals["equity"] += s["equity"]
+            totals["fees"] += s["fees"]
+            totals["since"] = min(totals["since"] or bot.state["created"], bot.state["created"])
         for t in bot.broker.trades:
             trades.append((t.time, name, t))
     if not rows:
@@ -198,7 +200,7 @@ def _group_section(cfgs: list[dict], out_dir: Path, chart_name: str, trades: lis
         md += [f"![Depotwert der Bots über die Zeit]({chart_name})", ""]
     else:
         md += ["_Der Verlauf erscheint, sobald ein paar Stunden Daten gesammelt sind._", ""]
-    md += ["| Bot | Strategie | Depot | Gewinn / Verlust | Bitcoin gehalten | Position | Trades |",
+    md += ["| Bot | Strategie | Depot | Gewinn / Verlust | Einfach halten | Position | Trades |",
            "|---|---|---:|---:|---:|---|---:|"]
     md += ["| " + " | ".join(r) + " |" for r in rows]
     return md + [""]
@@ -218,7 +220,7 @@ def write_fleet_report(bot_cfgs: list[dict]) -> Path:
           f"Stand: **{local(now)} Uhr** · wird etwa stündlich automatisch aktualisiert · "
           "alles nur **Spielgeld** (Start je 10.000 €)", ""]
     trades: list = []
-    totals = {"start": 0.0, "equity": 0.0, "fees": 0.0, "since": None}
+    totals = {"n": 0, "start": 0.0, "equity": 0.0, "fees": 0.0, "since": None}
     sections = []
     for k, (title, cfgs) in enumerate(groups.items()):
         chart_name = "chart.svg" if k == 0 else f"chart-{k + 1}.svg"
@@ -229,15 +231,19 @@ def write_fleet_report(bot_cfgs: list[dict]) -> Path:
     if totals["start"]:
         gain = totals["equity"] - totals["start"]
         since = local(pd.Timestamp(totals["since"]).to_pydatetime())
-        md += [f"**Alle Bots zusammen seit {since} Uhr: {_gain(gain, gain / totals['start'])}** "
+        md += [f"**Mein Portfolio ({totals['n']} Bots) seit {since} Uhr: "
+               f"{_gain(gain, gain / totals['start'])}** "
                f"· Startgeld {money(totals['start'])}, jetzt {money(totals['equity'])}, "
-               f"davon schon {money(totals['fees'])} Gebühren bezahlt", ""]
+               f"davon schon {money(totals['fees'])} Gebühren bezahlt. "
+               "Die Bots unter „Nur zum Vergleich“ zählen nicht mit.", ""]
     md += sections
     md += ["**Gewinn / Verlust:** genau so viel hat der Bot seit seinem Start verdient oder verloren, "
            "nach allen Gebühren. Keine Hochrechnung, nur echte Live-Kurse. "
-           "**Bitcoin gehalten:** was dieselben 10.000 € gebracht hätten, wenn man zum selben "
-           "Zeitpunkt einfach Bitcoin gekauft und liegen gelassen hätte. "
-           "Ein Bot ist nur gut, wenn er das schlägt.", ""]
+           "**Einfach halten:** was dieselben 10.000 € gebracht hätten, wenn man zum selben "
+           "Zeitpunkt einfach den ersten Wert des Bots gekauft und liegen gelassen hätte "
+           "(bei Krypto-Bots Bitcoin, bei den Aktien-Bots den MSCI World). "
+           "Ein Bot ist nur gut, wenn er das schlägt. "
+           "**Aktien & Gold** werden nur zu Börsenzeiten (Xetra, Mo–Fr 9–17:30 Uhr) gehandelt.", ""]
     trades.sort(key=lambda x: x[0], reverse=True)
     md += ["## Letzte Trades", ""]
     if trades:
