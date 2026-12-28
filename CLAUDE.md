@@ -85,5 +85,10 @@
   trend_korb Sharpe 1,48 / −24 %. Robust gegen andere Längen und Vol-Ziele (30–80 %).
   4h statt 1d bringt nichts. Band 0,25 im Korb besser als 0,05/0,1.
 - Robustheits-Check: `python scripts/robustheit.py`; Ergebnisse in README Abschnitt 4.
+- Forschung Runde 3 (28.12.2026, `scripts/forschung_runde3.py`): Puffer gegen Fehlsignale,
+  Short nur unter 200-Tage-Linie, „Kern + Trend“ (30–50 % immer investiert), Kern-Korb,
+  Korb mit 10 Coins, zusätzliche Ausbruchs-Stimmen, Shorts öfter auf 100 % zurückstutzen –
+  **nichts davon robust besser** als trend_mix/trend_korb → Regeln nicht geändert. Nicht erneut
+  testen. Nicht auf wenige Live-Wochen optimieren (Overfitting).
 - Ideen für später: Aktien über Alpaca-Paper-Konto, Ausweich-Datenquelle (Kraken) falls
   Binance ausfällt, Kombi-Bot (Korb + Rotation) – im Test mehr Rendite, aber mehr Absturz.
