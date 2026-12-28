@@ -1,0 +1,93 @@
+{
+  "name": "welt-gold-btc",
+  "symbols": [
+    "EUNL.DE",
+    "4GLD.DE",
+    "BTCEUR"
+  ],
+  "interval": "1d",
+  "strategy": "mischung",
+  "params": {
+    "anteile": [
+      0.6,
+      0.3,
+      0.1
+    ]
+  },
+  "stop_loss": null,
+  "created": "2026-12-28T10:31:23.902375+00:00",
+  "start_cash": 10000.0,
+  "start_prices": {
+    "EUNL.DE": 132.055,
+    "4GLD.DE": 108.35,
+    "BTCEUR": 45113.97
+  },
+  "blocked": {},
+  "last_candle": "2026-12-23T00:00:00+00:00",
+  "last_prices": {
+    "EUNL.DE": 132.055,
+    "4GLD.DE": 108.35,
+    "BTCEUR": 45113.97
+  },
+  "last_update": "2026-12-28T10:31:24.068155+00:00",
+  "broker": {
+    "cash": -1.8189894035458565e-12,
+    "fee_rate": 0.001,
+    "slippage": 0.0005,
+    "short_rate": 0.05,
+    "fees_paid": 9.990009990009991,
+    "positions": {
+      "BTCEUR": {
+        "qty": 0.022166082922872893,
+        "avg_price": 45136.526985,
+        "open_fees": 1.0005
+      },
+      "4GLD.DE": {
+        "qty": 27.68389340101523,
+        "avg_price": 108.404175,
+        "open_fees": 3.0010496249250003
+      },
+      "EUNL.DE": {
+        "qty": 45.32556609949912,
+        "avg_price": 132.1210275,
+        "open_fees": 5.9884603650849915
+      }
+    },
+    "trades": [
+      {
+        "time": "2026-12-28T10:31:24.068565+00:00",
+        "symbol": "BTCEUR",
+        "side": "KAUF",
+        "price": 45136.526985,
+        "qty": 0.022166082922872893,
+        "value": 1000.4999999999999,
+        "fee": 1.0005,
+        "pnl": null,
+        "reason": "Signal mischung 60/30/10"
+      },
+      {
+        "time": "2026-12-28T10:31:24.068598+00:00",
+        "symbol": "4GLD.DE",
+        "side": "KAUF",
+        "price": 108.404175,
+        "qty": 27.68389340101523,
+        "value": 3001.049624925,
+        "fee": 3.0010496249250003,
+        "pnl": null,
+        "reason": "Signal mischung 60/30/10"
+      },
+      {
+        "time": "2026-12-28T10:31:24.068612+00:00",
+        "symbol": "EUNL.DE",
+        "side": "KAUF",
+        "price": 132.1210275,
+        "qty": 45.32556609949912,
+        "value": 5988.460365084991,
+        "fee": 5.9884603650849915,
+        "pnl": null,
+        "reason": "Signal mischung 60/30/10"
+      }
+    ]
+  },
+  "pending": {}
+}

@@ -1,0 +1,73 @@
+{
+  "name": "welt-gold",
+  "symbols": [
+    "EUNL.DE",
+    "4GLD.DE"
+  ],
+  "interval": "1d",
+  "strategy": "mischung",
+  "params": {
+    "anteile": [
+      0.7,
+      0.3
+    ]
+  },
+  "stop_loss": null,
+  "created": "2026-12-28T10:31:23.747544+00:00",
+  "start_cash": 10000.0,
+  "start_prices": {
+    "EUNL.DE": 132.055,
+    "4GLD.DE": 108.35
+  },
+  "blocked": {},
+  "last_candle": "2026-12-23T00:00:00+00:00",
+  "last_prices": {
+    "EUNL.DE": 132.055,
+    "4GLD.DE": 108.35
+  },
+  "last_update": "2026-12-28T10:31:23.900893+00:00",
+  "broker": {
+    "cash": -1.8189894035458565e-12,
+    "fee_rate": 0.001,
+    "slippage": 0.0005,
+    "short_rate": 0.05,
+    "fees_paid": 9.990009990009991,
+    "positions": {
+      "4GLD.DE": {
+        "qty": 27.68804799261652,
+        "avg_price": 108.404175,
+        "open_fees": 3.0015
+      },
+      "EUNL.DE": {
+        "qty": 52.89475961735153,
+        "avg_price": 132.1210275,
+        "open_fees": 6.988509990009992
+      }
+    },
+    "trades": [
+      {
+        "time": "2026-12-28T10:31:23.901302+00:00",
+        "symbol": "4GLD.DE",
+        "side": "KAUF",
+        "price": 108.404175,
+        "qty": 27.68804799261652,
+        "value": 3001.5,
+        "fee": 3.0015,
+        "pnl": null,
+        "reason": "Signal mischung 70/30"
+      },
+      {
+        "time": "2026-12-28T10:31:23.901340+00:00",
+        "symbol": "EUNL.DE",
+        "side": "KAUF",
+        "price": 132.1210275,
+        "qty": 52.89475961735153,
+        "value": 6988.509990009991,
+        "fee": 6.988509990009992,
+        "pnl": null,
+        "reason": "Signal mischung 70/30"
+      }
+    ]
+  },
+  "pending": {}
+}
