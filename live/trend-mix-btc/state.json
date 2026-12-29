@@ -16,11 +16,11 @@
     "BTCEUR": 42672.13
   },
   "blocked": {},
-  "last_candle": "2026-12-27T00:00:00+00:00",
+  "last_candle": "2026-12-28T00:00:00+00:00",
   "last_prices": {
-    "BTCEUR": 45854.89
+    "BTCEUR": 45946.13
   },
-  "last_update": "2026-12-28T23:35:40.478027+00:00",
+  "last_update": "2026-12-29T00:05:40.948653+00:00",
   "broker": {
     "cash": 10000.0,
     "fee_rate": 0.001,
@@ -29,5 +29,6 @@
     "fees_paid": 0.0,
     "positions": {},
     "trades": []
-  }
+  },
+  "pending": {}
 }
