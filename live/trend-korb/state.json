@@ -26,13 +26,13 @@
   "blocked": {},
   "last_candle": "2026-12-29T00:00:00+00:00",
   "last_prices": {
-    "BTCEUR": 45818.18,
-    "ETHEUR": 1486.05,
-    "SOLEUR": 56.8,
-    "XRPEUR": 0.7121,
+    "BTCEUR": 45807.22,
+    "ETHEUR": 1483.33,
+    "SOLEUR": 56.76,
+    "XRPEUR": 0.7107,
     "BNBEUR": 434.1
   },
-  "last_update": "2026-12-30T13:05:44.259539+00:00",
+  "last_update": "2026-12-30T13:35:42.901904+00:00",
   "broker": {
     "cash": 10000.0,
     "fee_rate": 0.001,
