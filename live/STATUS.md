@@ -1,8 +1,8 @@
 # 🤖 Spielgeld-Bots – Live-Stand
 
-Stand: **31.12.2026 10:05 Uhr** · wird etwa stündlich automatisch aktualisiert · alles nur **Spielgeld** (Start je 10.000 €)
+Stand: **31.12.2026 10:35 Uhr** · wird etwa stündlich automatisch aktualisiert · alles nur **Spielgeld** (Start je 10.000 €)
 
-**Mein Portfolio (10 Bots) seit 06.12.2026 15:15 Uhr: -2.905,36 € (-2,9 %)** · Startgeld 100.000,00 €, jetzt 97.094,64 €, davon schon 149,28 € Gebühren bezahlt. Die Bots unter „Nur zum Vergleich“ zählen nicht mit.
+**Mein Portfolio (10 Bots) seit 06.12.2026 15:15 Uhr: -2.825,72 € (-2,8 %)** · Startgeld 100.000,00 €, jetzt 97.174,28 €, davon schon 149,35 € Gebühren bezahlt. Die Bots unter „Nur zum Vergleich“ zählen nicht mit.
 
 ## Erste Bots
 
@@ -10,9 +10,9 @@ Stand: **31.12.2026 10:05 Uhr** · wird etwa stündlich automatisch aktualisiert
 
 | Bot | Strategie | Depot | Gewinn / Verlust | Einfach halten | Position | Trades |
 |---|---|---:|---:|---:|---|---:|
-| **trend-ls-btc** | Trendfolger long & short (Tag) | 8.672,28 € | -1.327,72 € (-13,3 %) | +1.277,63 € (+12,8 %) BTC | BTC short 130 % | 1 |
-| **ausbruch-ls-btc** | Ausbruch long & short (Tag) | 8.672,28 € | -1.327,72 € (-13,3 %) | +1.277,63 € (+12,8 %) BTC | BTC short 130 % | 1 |
-| **rotation** | die 2 stärksten von 5 Coins (Tag) | 10.000,00 € | 0,00 € (+0,0 %) | +1.277,63 € (+12,8 %) BTC | Bargeld | 0 |
+| **trend-ls-btc** | Trendfolger long & short (Tag) | 8.710,00 € | -1.290,00 € (-12,9 %) | +1.239,88 € (+12,4 %) BTC | BTC short 129 % | 1 |
+| **ausbruch-ls-btc** | Ausbruch long & short (Tag) | 8.710,00 € | -1.290,00 € (-12,9 %) | +1.239,88 € (+12,4 %) BTC | BTC short 129 % | 1 |
+| **rotation** | die 2 stärksten von 5 Coins (Tag) | 10.000,00 € | 0,00 € (+0,0 %) | +1.239,88 € (+12,4 %) BTC | Bargeld | 0 |
 
 ## Verbesserte Bots
 
@@ -20,10 +20,10 @@ Stand: **31.12.2026 10:05 Uhr** · wird etwa stündlich automatisch aktualisiert
 
 | Bot | Strategie | Depot | Gewinn / Verlust | Einfach halten | Position | Trades |
 |---|---|---:|---:|---:|---|---:|
-| **trend-mix-btc** | Trend-Abstimmung, nur long (Tag) | 10.000,00 € | 0,00 € (+0,0 %) | +1.277,63 € (+12,8 %) BTC | Bargeld | 0 |
-| **trend-mix-ls-btc** | Trend-Abstimmung, halb short (Tag) | 9.613,06 € | -386,94 € (-3,9 %) | +1.277,63 € (+12,8 %) BTC | BTC short 15 % | 2 |
-| **trend-korb** | Trend-Abstimmung, 5 Coins, nur long (Tag) | 10.000,00 € | 0,00 € (+0,0 %) | +1.277,63 € (+12,8 %) BTC | Bargeld | 0 |
-| **trend-korb-ls** | Trend-Abstimmung, 5 Coins, halb short (Tag) | 9.735,96 € | -264,04 € (-2,6 %) | +1.277,63 € (+12,8 %) BTC | BTC, XRP, BNB, SOL short 28 % | 6 |
+| **trend-mix-btc** | Trend-Abstimmung, nur long (Tag) | 10.000,00 € | 0,00 € (+0,0 %) | +1.239,88 € (+12,4 %) BTC | Bargeld | 0 |
+| **trend-mix-ls-btc** | Trend-Abstimmung, halb short (Tag) | 9.617,82 € | -382,18 € (-3,8 %) | +1.239,88 € (+12,4 %) BTC | BTC short 15 % | 2 |
+| **trend-korb** | Trend-Abstimmung, 5 Coins, nur long (Tag) | 10.000,00 € | 0,00 € (+0,0 %) | +1.239,88 € (+12,4 %) BTC | Bargeld | 0 |
+| **trend-korb-ls** | Trend-Abstimmung, 5 Coins, halb short (Tag) | 9.749,25 € | -250,75 € (-2,5 %) | +1.239,88 € (+12,4 %) BTC | BTC, XRP, BNB, SOL short 28 % | 6 |
 
 ## Aktien & Gold
 
@@ -32,7 +32,7 @@ Stand: **31.12.2026 10:05 Uhr** · wird etwa stündlich automatisch aktualisiert
 | Bot | Strategie | Depot | Gewinn / Verlust | Einfach halten | Position | Trades |
 |---|---|---:|---:|---:|---|---:|
 | **welt-gold** | 70 % Aktien-Welt, 30 % Gold, nachjustiert | 10.017,71 € | +17,71 € (+0,2 %) | +100,72 € (+1,0 %) MSCI World | Gold, MSCI World long 100 % | 2 |
-| **welt-gold-btc** | 60 % Aktien-Welt, 30 % Gold, 10 % Bitcoin, nachjustiert | 10.074,37 € | +74,37 € (+0,7 %) | +100,72 € (+1,0 %) MSCI World | BTC, Gold, MSCI World long 100 % | 3 |
+| **welt-gold-btc** | 60 % Aktien-Welt, 30 % Gold, 10 % Bitcoin, nachjustiert | 10.070,80 € | +70,80 € (+0,7 %) | +100,72 € (+1,0 %) MSCI World | BTC, Gold, MSCI World long 100 % | 3 |
 
 ## Gegen-Bot
 
@@ -40,7 +40,7 @@ Stand: **31.12.2026 10:05 Uhr** · wird etwa stündlich automatisch aktualisiert
 
 | Bot | Strategie | Depot | Gewinn / Verlust | Einfach halten | Position | Trades |
 |---|---|---:|---:|---:|---|---:|
-| **gegenteil** | macht genau das Gegenteil aller anderen Bots | 10.308,98 € | +308,98 € (+3,1 %) | +1.169,25 € (+11,7 %) BTC | SOL, BNB, XRP, BTC long 28 % | 10 |
+| **gegenteil** | macht genau das Gegenteil aller anderen Bots | 10.298,69 € | +298,69 € (+3,0 %) | +1.131,86 € (+11,3 %) BTC | SOL, BNB, XRP, BTC long 28 % | 10 |
 
 ## Nur zum Vergleich (zählt nicht zum Portfolio)
 
@@ -48,8 +48,8 @@ Stand: **31.12.2026 10:05 Uhr** · wird etwa stündlich automatisch aktualisiert
 
 | Bot | Strategie | Depot | Gewinn / Verlust | Einfach halten | Position | Trades |
 |---|---|---:|---:|---:|---|---:|
-| **trend-btc** | Trendfolger, nur long (4h) | 10.638,74 € | +638,74 € (+6,4 %) | +1.277,63 € (+12,8 %) BTC | BTC long 100 % | 3 |
-| **vorsichtig-btc** | Rücksetzer im Aufwärtstrend (4h) | 10.000,00 € | 0,00 € (+0,0 %) | +1.277,63 € (+12,8 %) BTC | Bargeld | 0 |
+| **trend-btc** | Trendfolger, nur long (4h) | 10.603,13 € | +603,13 € (+6,0 %) | +1.239,88 € (+12,4 %) BTC | BTC long 100 % | 3 |
+| **vorsichtig-btc** | Rücksetzer im Aufwärtstrend (4h) | 10.000,00 € | 0,00 € (+0,0 %) | +1.239,88 € (+12,4 %) BTC | Bargeld | 0 |
 
 **Gewinn / Verlust:** genau so viel hat der Bot seit seinem Start verdient oder verloren, nach allen Gebühren. Keine Hochrechnung, nur echte Live-Kurse. **Einfach halten:** was dieselben 10.000 € gebracht hätten, wenn man zum selben Zeitpunkt einfach den ersten Wert des Bots gekauft und liegen gelassen hätte (bei Krypto-Bots Bitcoin, bei den Aktien-Bots den MSCI World). Ein Bot ist nur gut, wenn er das schlägt. **Aktien & Gold** werden nur zu Börsenzeiten (Xetra, Mo–Fr 9–17:30 Uhr) gehandelt.
 
