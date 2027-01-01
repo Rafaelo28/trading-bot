@@ -1,0 +1,49 @@
+{
+  "name": "btc-dauerhaft",
+  "symbols": [
+    "BTCEUR"
+  ],
+  "interval": "1d",
+  "strategy": "buy_hold",
+  "params": {},
+  "stop_loss": null,
+  "created": "2027-01-01T17:26:15.414243+00:00",
+  "start_cash": 10000.0,
+  "start_prices": {
+    "BTCEUR": 46761.55
+  },
+  "blocked": {},
+  "last_candle": "2026-12-31T00:00:00+00:00",
+  "last_prices": {
+    "BTCEUR": 46761.55
+  },
+  "last_update": "2027-01-01T17:26:15.526030+00:00",
+  "broker": {
+    "cash": -1.8189894035458565e-12,
+    "fee_rate": 0.001,
+    "slippage": 0.0005,
+    "short_rate": 0.05,
+    "fees_paid": 9.990009990009993,
+    "positions": {
+      "BTCEUR": {
+        "qty": 0.21353050703557425,
+        "avg_price": 46784.930775,
+        "open_fees": 9.990009990009993
+      }
+    },
+    "trades": [
+      {
+        "time": "2027-01-01T17:26:15.526423+00:00",
+        "symbol": "BTCEUR",
+        "side": "KAUF",
+        "price": 46784.930775,
+        "qty": 0.21353050703557425,
+        "value": 9990.009990009992,
+        "fee": 9.990009990009993,
+        "pnl": null,
+        "reason": "Signal buy_hold"
+      }
+    ]
+  },
+  "pending": {}
+}
