@@ -86,10 +86,18 @@
     },
     {
       "name": "gegenteil",
-      "gruppe": "Gegen-Bot",
+      "gruppe": "Ausgleich",
       "beschreibung": "macht genau das Gegenteil aller anderen Bots",
       "strategie": "gegenteil",
       "symbole": ["BTCEUR", "ETHEUR", "SOLEUR", "XRPEUR", "BNBEUR"],
+      "intervall": "1d"
+    },
+    {
+      "name": "btc-dauerhaft",
+      "gruppe": "Ausgleich",
+      "beschreibung": "hält dauerhaft Bitcoin (Ausgleich zu den Short-Bots)",
+      "strategie": "buy_hold",
+      "symbole": ["BTCEUR"],
       "intervall": "1d"
     },
     {

@@ -84,7 +84,10 @@
   im Portfolio behalten – nicht erneut vorschlagen, sie auf „Vergleich“ zu setzen.
 - Gruppe „Erste Bots“: trend-ls-btc (sma_ls 5/50, 1d, SL 15 %),
   ausbruch-ls-btc (breakout_ls 55/10, 1d, SL 15 %), rotation (30/2/1, 1d, 5 Coins).
-- Gruppe „Gegen-Bot“ (seit 11.12.2026, Wunsch des Nutzers): `gegenteil` (Meta-Strategie,
+- Gruppe „Ausgleich“ (01.01.2027, Wunsch des Nutzers): `btc-dauerhaft` (buy_hold BTCEUR) als
+  Gegengewicht zu den Short-Bots (Portfolio war netto −22 % Krypto short). Name bewusst nicht
+  „bitcoin-halten“ (das ist die Vergleichslinie in live_verlauf). Dazu `gegenteil`:
+- Gegen-Bot (seit 11.12.2026, Wunsch des Nutzers): `gegenteil` (Meta-Strategie,
   `meta = True`, nur live): Ziel je Coin = −(Summe Positionen aller anderen Bots)/(Summe ihrer
   Depots), ohne Hebel, Band 0,05. Läuft in `flotte` als 2. Durchgang nach den anderen Bots
   (`live.mirror_targets`, `LiveBot.step_to`). Nicht im Backtest/CLI-Auswahl.

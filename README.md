@@ -219,6 +219,12 @@ Deshalb laufen seit 28.12.2026 zwei Mischungs-Bots (`welt-gold`, `welt-gold-btc`
 Eine „Notbremse“ (nur über der 200-Tage-Linie halten) hat die Abstürze zwar kleiner
 gemacht, aber zu viel Rendite gekostet.
 
+### Ausgleich (seit 01.01.2027)
+
+Weil viele Bots gegen Bitcoin wetten, hält `btc-dauerhaft` dauerhaft 10.000 € in Bitcoin.
+Zusammen mit dem Gegen-Bot macht das dein Portfolio weniger abhängig davon, ob Bitcoin
+steigt oder fällt – dafür verdient es weniger, wenn die Trend-Bots recht haben.
+
 ### Nur zum Vergleich
 
 `trend-btc` (4h-Trendfolger) und `vorsichtig-btc` (Rücksetzer im Aufwärtstrend) waren im
