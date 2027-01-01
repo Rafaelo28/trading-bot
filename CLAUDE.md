@@ -80,6 +80,8 @@
 - **Portfolio vs. Vergleich (Wunsch 28.12.2026):** trend-btc und vorsichtig-btc laufen nur zum
   Vergleich (`"portfolio": false`, eigene Gruppe), zählen nicht in „Mein Portfolio“. Gegen-Bot
   spiegelt nur Portfolio-Bots.
+  01.01.2027: Nutzer will die vollen Short-Bots (trend-ls-btc, ausbruch-ls-btc) trotz −10 %
+  im Portfolio behalten – nicht erneut vorschlagen, sie auf „Vergleich“ zu setzen.
 - Gruppe „Erste Bots“: trend-ls-btc (sma_ls 5/50, 1d, SL 15 %),
   ausbruch-ls-btc (breakout_ls 55/10, 1d, SL 15 %), rotation (30/2/1, 1d, 5 Coins).
 - Gruppe „Gegen-Bot“ (seit 11.12.2026, Wunsch des Nutzers): `gegenteil` (Meta-Strategie,
