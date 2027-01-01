@@ -63,7 +63,7 @@
   live_bots.json + live_verlauf.json hochladen (upload_asset), datasets/live_bots und
   datasets/live_verlauf per update auf die neue url + updated.at setzen.
   Seite: Kacheln (Summe, bester/schlechtester Bot, Bitcoin gehalten), Tabelle je Bot,
-  5 Verlaufs-Diagramme (Erste, Verbesserte, Aktien & Gold, Gegen-Bot, Vergleich; `data-series`).
+  5 Verlaufs-Diagramme (Erste, Verbesserte, Aktien & Gold, Ausgleich, Vergleich; `data-series`).
   Kacheln/Summe nur Portfolio-Bots (Feld `portfolio` in live_bots).
   Kachel „Bitcoin gehalten“ nimmt den am frühesten gestarteten Bot. Backtests: `scripts/backtest_daten.py`.
 - STATUS.md: Gewinn/Verlust in € + %, Bitcoin gehalten in €, Summe aller Bots. Ein
